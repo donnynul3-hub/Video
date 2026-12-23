@@ -27203,17 +27203,8 @@ Mess to perfect`
                 } catch (e) {}
             }
             )();
-            function invCard() {
-                return `<div class="gcard inv2"><div class="invh"><span class="gi">&#127873;</span><div><b>Invite friends, get Premium free</b><span>Your friend gets a week of Premium too.</span></div></div>
- <ol class="ladder"><li><i>1</i><b>1 friend</b><span>1 week of Premium</span></li><li><i>3</i><b>3 friends</b><span>1 month of Premium</span></li><li class="top"><i>10</i><b>10 friends</b><span>A year of Premium + Founding member badge</span></li></ol>
- <div class="invr"><button class="mycode" id="invc" title="Copy your invite link"><span>Your code</span><b>${myInv()}</b><em>Copy link</em></button><button class="btn main" id="invb">Share invite</button></div>
- <p class="mut xs">${BETA ? 'Everything is free in the beta. Rewards start when Premium launches, and invites count once your friend makes their first video.' : 'Invites count once your friend makes their first video.'}</p></div>`
-            }
-            function invBar() {
-                return `<div class="invbar2"><div class="ib2h"><span class="gi">&#127873;</span><div><b>Invite friends, get Premium free</b><span>Your friend gets a week free too.</span></div><a class="lnk" href="#/invite">How it works</a></div>
- <ol class="ladder mini"><li><i>1</i><span>friend</span><b>1 week free</b></li><li><i>3</i><span>friends</span><b>1 month free</b></li><li class="top"><i>10</i><span>friends</span><b>1 year free</b></li></ol>
- <div class="ib2r"><button class="mycode" id="invc" title="Copy your invite link"><span>Your code</span><b>${myInv()}</b><em>Copy</em></button><button class="btn main" id="invb">Share invite</button></div></div>`
-            }
+            function invCard() { return '' }
+            function invBar() { return '' }
             function wireInv() {
                 onx('#invc', 'onclick', async () => {
                     const u = invUrl();
