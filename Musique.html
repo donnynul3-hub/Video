@@ -16896,7 +16896,7 @@
                       , sm2 = dry ? null : makeCanvas(180, 320)
                       , sm2c = sm2 && sm2.getContext('2d');
                     const colAt = (j, tt) => {
-                        const u = (((j - k) / VIS) * 0.16 + tt * 0.085 + hue0) % 1
+                        const u = ((((j - k) / VIS) * 0.16 + tt * 0.085 + hue0) % 1 + 1) % 1
                           , f = u * stops.length
                           , i0 = Math.floor(f) % stops.length
                           , i1 = (i0 + 1) % stops.length
@@ -28816,6 +28816,7 @@ Mess to perfect`
                             c.dplan = p
                         }
                     }
+                    if(job){job.phase='Preparing scene and audio';paintQueue();}
                     const o = buildOpts(t);
                     let buf = null;
                     {
@@ -28827,6 +28828,7 @@ Mess to perfect`
                         }
                         buf = await S.buildAudio(pre, pre.T, audioOpts(t, c, pre))
                     }
+                    if(job){job.phase='Encoding';paintQueue();}
                     const sup = await SLMP4.supported(!!buf, buf ? buf.sampleRate : 44100);
                     if (!sup)
                         throw new Error('This browser cannot make videos in bulk. Use Safari on a recent iPhone, or Chrome on a computer.');
@@ -31856,8 +31858,10 @@ async function recordIndependent(makeScene,buf,onProgress) {
                 });
                 try {
                     const o = buildOpts(t);
-                    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-                    await actx.resume();
+                    if (!job) actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+                    if (!job && actx.state !== 'running') {
+                        await Promise.race([actx.resume(), new Promise((_,reject)=>setTimeout(()=>reject(Error('Audio is suspended. Tap Export again.')),5000))]);
+                    }
                     if (isR3(t)) {
                         const want = r3Total(c)
                           , sc0 = S.makeScene(t.kind, o);
@@ -33890,9 +33894,14 @@ async function recordIndependent(makeScene,buf,onProgress) {
             function copyJobValue(v, seen = new WeakMap()) { if (!v || typeof v !== 'object') return v; if (seen.has(v)) return seen.get(v); if (Array.isArray(v)) { const out=[]; seen.set(v,out); v.forEach(x=>out.push(copyJobValue(x,seen))); return out; } if (Object.getPrototypeOf(v)!==Object.prototype) return v; const out={}; seen.set(v,out); for(const k of Object.keys(v)) out[k]=copyJobValue(v[k],seen); return out; }
             function enqueue(t) { if(busy || queueRunning) return; const c=cfg(t); if(!checks(t,c)) return; queueJobs.push({id:String(Date.now())+'-'+Math.random(),t,config:copyJobValue(c),state:'Waiting',take:null}); location.hash='#/queue'; toast('Added to Queue','ok'); }
             function queueView() { return '<div class="wrap tp"><h1>Queue</h1><p class="mut">Videos are made one at a time.</p><div class="row"><button class="btn main" id="qStart">Start Queue</button><button class="btn" id="qSave">Save All</button></div><div id="qList"></div></div>'; }
-            function paintQueue() { const list=$('#qList'); if(!list)return; list.innerHTML=queueJobs.length ? queueJobs.map(j=>'<div class="pan"><b>'+esc(j.t.name)+'</b><p class="mut">'+esc(j.state)+(j.state==='Running'?' · '+Math.round((j.progress||0)*100)+'%':'')+'</p>'+(j.error?'<p>'+esc(j.error)+'</p>':'')+(j.take?'<button class="btn" data-qs="'+j.id+'">Save</button>':'')+'</div>').join('') : '<p class="mut">Your queue is empty.</p>'; $('#qStart').disabled=queueRunning || !queueJobs.some(j=>j.state==='Waiting'||j.state==='Error'); $('#qSave').disabled=queueRunning || !queueJobs.some(j=>j.take); }
+            function paintQueue() { const list=$('#qList'); if(!list)return; list.innerHTML=queueJobs.length ? queueJobs.map(j=>'<div class="pan"><b>'+esc(j.t.name)+'</b><p class="mut">'+esc(j.state)+(j.state==='Running'?' · '+esc(j.phase||'Preparing')+' · '+Math.round((j.progress||0)*100)+'%':'')+'</p>'+(j.error?'<p>'+esc(j.error)+'</p>':'')+(j.take?'<button class="btn" data-qs="'+j.id+'">Save</button>':'')+'</div>').join('') : '<p class="mut">Your queue is empty.</p>'; $('#qStart').disabled=queueRunning || !queueJobs.some(j=>j.state==='Waiting'||j.state==='Error'); $('#qSave').disabled=queueRunning || !queueJobs.some(j=>j.take); }
             function wireQueue() { paintQueue(); $('#qStart').onclick=runQueue; $('#qSave').onclick=async()=>{ const items=queueJobs.filter(j=>j.take).map(j=>j.take); if(isTouch() && items.length>1){ const files=items.map(v=>new File([v.blob],v.fn||('satislop-'+v.slug+'-'+v.id+'.'+v.ext),{type:v.blob.type||'video/mp4'})); if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:'Satislop videos'});}catch(e){if(e.name!=='AbortError')toast('Use the individual Save buttons.');}return;} toast('Use the individual Save buttons on this device.'); return; } for(const v of items)await saveVideo(v); }; $('#qList').onclick=async e=>{const b=e.target.closest('[data-qs]'); if(b){const j=queueJobs.find(x=>x.id===b.dataset.qs);if(j&&j.take)await saveVideo(j.take);}}; }
-            async function runQueue() { if(queueRunning||busy)return; queueRunning=true; paintQueue(); try { for(const j of queueJobs.filter(x=>x.state==='Waiting'||x.state==='Error')) { j.state='Running'; j.progress=0; j.error=''; paintQueue(); const old=cfgs[j.t.slug]; cfgs[j.t.slug]=copyJobValue(j.config); try { const take=await generate(j.t,j); if(!take)throw Error('Export did not complete'); j.take=take; j.state='Done'; } catch(e){j.state='Error'; j.error=String(e.message||e);} finally {cfgs[j.t.slug]=old; const ov=$('#ov'); if(ov&&!ov.hidden)closeModal(true); paintQueue();} } } finally {queueRunning=false;paintQueue();} }
+            async function runQueue() { if(queueRunning||busy)return;
+  try {
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume().catch(()=>{});
+  } catch(e) {}
+ queueRunning=true; paintQueue(); try { for(const j of queueJobs.filter(x=>x.state==='Waiting'||x.state==='Error')) { j.state='Running'; j.progress=0; j.error=''; paintQueue(); const old=cfgs[j.t.slug]; cfgs[j.t.slug]=copyJobValue(j.config); try { const take=await generate(j.t,j); if(!take)throw Error('Export did not complete'); j.take=take; j.state='Done'; } catch(e){j.state='Error'; j.error=String(e.message||e);} finally {cfgs[j.t.slug]=old; const ov=$('#ov'); if(ov&&!ov.hidden)closeModal(true); paintQueue();} } } finally {queueRunning=false;paintQueue();} }
             document.addEventListener('click',e=>{if(e.target.closest('[data-direct-export]')&&cur)generate(cur);});
             route();
             libLoad();
