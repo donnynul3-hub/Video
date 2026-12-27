@@ -13937,7 +13937,7 @@
                       , NDR = clamp(o.drops | 0 || 1, 1, 4);
                     // looks: ball size, trail, face, counter style, combo pop-ups, ending effect, rainbow rings (all off by default)
                     const BSZ = o.ballFace ? 1.75 : o.ballSize === 'small' ? 0.78 : o.ballSize === 'big' ? 1.32 : 1
-                      , TRL = o.world === 'electric' ? 'none' : ['sparkle', 'rainbow', 'none'].includes(o.trail) ? o.trail : 'comet';
+                      , TRL = ['sparkle', 'rainbow', 'none'].includes(o.trail) ? o.trail : 'comet';
                     const CST = ['neon', 'big', 'small'].includes(o.counterStyle) ? o.counterStyle : 'classic'
                       , CMB = !!o.combo
                       , ENDF = ['confetti', 'shockwave'].includes(o.endFx) ? o.endFx : 'flash'
@@ -15799,11 +15799,6 @@
                             const k = lkSeg(t);
                             if (k >= 0 && t < S[k].b + 0.25) {
                                 const m = Math.round(NT * (sOf(Math.min(t, S[k].b, T)) - sOf(S[k].a)) / Math.max(1, NV));
-                                if (m > 1) {
-                                    ctx.font = '800 25px "Montserrat","Arial Black",Arial,sans-serif';
-                                    ctx.fillStyle = css(lkHue(t + 9));
-                                    ctx.fillText('STREAK x' + m, X0, Y0 + 54);
-                                }
                             }
                         } else if (LK === 'solar') {
                             fit(String(n), '800 #px "Montserrat","Arial Black",Arial,sans-serif', 70);
