@@ -13937,7 +13937,7 @@
                       , NDR = clamp(o.drops | 0 || 1, 1, 4);
                     // looks: ball size, trail, face, counter style, combo pop-ups, ending effect, rainbow rings (all off by default)
                     const BSZ = o.ballFace ? 1.75 : o.ballSize === 'small' ? 0.78 : o.ballSize === 'big' ? 1.32 : 1
-                      , TRL = ['sparkle', 'rainbow', 'none'].includes(o.trail) ? o.trail : 'comet';
+                      , TRL = o.world === 'electric' ? 'none' : ['sparkle', 'rainbow', 'none'].includes(o.trail) ? o.trail : 'comet';
                     const CST = ['neon', 'big', 'small'].includes(o.counterStyle) ? o.counterStyle : 'classic'
                       , CMB = !!o.combo
                       , ENDF = ['confetti', 'shockwave'].includes(o.endFx) ? o.endFx : 'flash'
