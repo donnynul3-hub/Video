@@ -23667,6 +23667,12 @@
                         r();
                 }
                 ;
+                const boundedWait = (promise, ms, label) => {
+                    let timer;
+                    return Promise.race([promise,new Promise((_,reject)=>{
+                        timer=setTimeout(()=>reject(new Error(label+' timed out')),ms);
+                    })]).finally(()=>clearTimeout(timer));
+                };
                 const yieldUI = () => new Promise(r => {
                     if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
                         mq.push(r);
@@ -23858,8 +23864,11 @@
                                 }
                                 forceKey = false;
                                 n++;
+                                let stalledAt=performance.now(), previousSize=ve.encodeQueueSize;
                                 while (ve.encodeQueueSize > 8) {
                                     await yieldUI();
+                                    if(ve.encodeQueueSize < previousSize){previousSize=ve.encodeQueueSize;stalledAt=performance.now();}
+                                    if(performance.now()-stalledAt > 15000) throw Error('Video encoder stopped responding');
                                     if (err)
                                         throw err;
                                 }
@@ -23869,7 +23878,7 @@
                                     await yieldUI();
                                 }
                             }
-                            await ve.flush();
+                            await boundedWait(ve.flush(),15000,"Video encoder");
                             if (err)
                                 throw err;
                             if (vs.length < N)
@@ -25509,7 +25518,7 @@
                     if (my !== gen)
                         return;
                     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-                    if (actx.state !== "running") await Promise.race([actx.resume(), new Promise((_,reject)=>setTimeout(()=>reject(Error("Audio could not start. Tap Start Queue again.")),5000))]);
+                    if ((!job || c.music !== "none") && actx.state !== "running") await Promise.race([actx.resume(), new Promise((_,reject)=>setTimeout(()=>reject(Error("Audio could not start. Tap Start Queue again.")),5000))]);
                     if (my !== gen || popOpen())
                         return;
                     stopPreview();
@@ -28811,8 +28820,11 @@ Mess to perfect`
                     let buf = null;
                     {
                         const pre = S.makeScene(t.kind, o);
-                        while (!pre.done)
+                        let preFrames=0;
+                        while (!pre.done) {
                             pre.step(1 / 60);
+                            if(++preFrames % 600 === 0) await new Promise(r=>setTimeout(r,0));
+                        }
                         buf = await S.buildAudio(pre, pre.T, audioOpts(t, c, pre))
                     }
                     const sup = await SLMP4.supported(!!buf, buf ? buf.sampleRate : 44100);
@@ -31757,6 +31769,57 @@ Mess to perfect`
                     document.title = T0
             }
             );
+async function recordIndependent(makeScene,buf,onProgress) {
+    if(typeof MediaRecorder==='undefined')throw Error('No supported video encoder in this browser.');
+    const mime=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
+    if(!mime)throw Error('No supported recording format in this browser.');
+    const canvas=document.createElement('canvas');
+    canvas.width=S.W;canvas.height=S.H;
+    canvas.style.cssText='position:fixed;left:-10000px;top:0;pointer-events:none';
+    document.body.appendChild(canvas);
+    const ctx=canvas.getContext('2d'), sc=makeScene();
+    let stream,source,dest,rec,timer,deadline;
+    try {
+        stream=canvas.captureStream(30);
+        if(buf){
+            actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+            if(actx.state!=='running')await Promise.race([actx.resume(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Audio is suspended. Tap Start Queue again.')),5000))]);
+            dest=actx.createMediaStreamDestination();
+            source=actx.createBufferSource();source.buffer=buf;source.connect(dest);
+            stream.addTrack(dest.stream.getAudioTracks()[0]);
+        }
+        rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:7000000});
+        const chunks=[];
+        const done=new Promise((resolve,reject)=>{
+            rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+            rec.onerror=e=>reject(e.error||Error('Recording failed'));
+            rec.onstop=()=>chunks.length?resolve(new Blob(chunks,{type:rec.mimeType||mime})):reject(Error('Empty recording'));
+        });
+        sc.render(ctx);rec.start(500);if(source)source.start();
+        const start=performance.now();
+        const renderDone=new Promise((resolve,reject)=>{
+            const tick=()=>{
+                try {
+                    if(document.hidden){timer=setTimeout(tick,200);return;}
+                    const target=Math.min(sc.T,(performance.now()-start)/1000);
+                    while(!sc.done && sc.t<target)sc.step(1/60);
+                    sc.render(ctx);if(onProgress)onProgress(Math.min(.99,sc.t/sc.T));
+                    if(sc.done||sc.t>=sc.T){if(rec.state==='recording')rec.stop();resolve();return;}
+                    timer=setTimeout(tick,33);
+                }catch(e){reject(e)}
+            };tick();
+        });
+        const watchdog=new Promise((_,reject)=>{deadline=setTimeout(()=>reject(Error('Recording timed out')),Math.max(30000,(sc.T+20)*1000))});
+        await Promise.race([renderDone,done.then(()=>{}),watchdog]);
+        return await Promise.race([done,watchdog]);
+    } finally {
+        clearTimeout(timer);clearTimeout(deadline);
+        if(rec&&rec.state==='recording')try{rec.stop()}catch(e){}
+        if(source)try{source.stop();source.disconnect()}catch(e){}
+        if(stream)stream.getTracks().forEach(t=>t.stop());
+        canvas.remove();
+    }
+}
             async function generate(t, job = null) {
                 const c = cfg(t);
                 if (busy)
@@ -31873,7 +31936,13 @@ Mess to perfect`
                         }
                     }
                     if (!blob) {
-                        if (job) throw new Error('Queue export requires WebCodecs MP4 support in this browser.');
+                        blob=await recordIndependent(()=>S.makeScene(t.kind,o),buf,p=>{
+                            if(job){job.progress=p;paintQueue();}
+                            const b=$('#ovp');if(b)b.style.width=(p*100)+'%';
+                        });
+                        if(blob.type.includes('webm'))ext='webm';
+                    }
+                    if (!blob) {
                         const mp4m = typeof MediaRecorder !== 'undefined' && cv.captureStream && ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.640028,opus', 'video/mp4;codecs=avc1,opus', 'video/mp4;codecs=avc1'].find(m => MediaRecorder.isTypeSupported(m));
                         if (!mp4m)
                             throw new Error(NOMP4MSG);
