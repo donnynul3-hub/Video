@@ -23694,11 +23694,11 @@
                     return oc.startRendering();
                 }
 
-                async function supported(withAudio, sr) {
+                async function supported(withAudio, sr, videoConfig=null) {
                     try {
                         if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined')
                             return null;
-                        const v = await VideoEncoder.isConfigSupported({
+                        const v = await VideoEncoder.isConfigSupported(videoConfig || {
                             codec: 'avc1.640028',
                             width: 720,
                             height: 1280,
@@ -23841,6 +23841,7 @@
                     ;
                     for (; ; ) {
                         try {
+                            if(o.onStage)o.onStage("Encoding video");
                             while (n < N) {
                                 if (err)
                                     throw err;
@@ -23895,6 +23896,7 @@
                         vs.length = N;
                     if (!avcC)
                         throw new Error('no avcC');
+                    if(o.onStage)o.onStage("Encoding audio");
                     let aud = null;
                     if (o.audio && o.audioKind === 'pcm') {
                         let buf = o.audio;
@@ -24027,6 +24029,7 @@
                         }
                     if (o.onProgress)
                         o.onProgress(0.95);
+                    if(o.onStage)o.onStage("Assembling video");
                     return mux({
                         w: W,
                         h: H,
@@ -31776,15 +31779,24 @@ async function recordIndependent(makeScene,buf,onProgress) {
     const mime=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
     if(!mime)throw Error('No supported recording format in this browser.');
     const canvas=document.createElement('canvas');
-    canvas.width=S.W;canvas.height=S.H;
-    canvas.style.cssText='position:fixed;left:-10000px;top:0;pointer-events:none';
+    const high=isIOS() && (ls.get('sl_q')||'hd')!=='fast';
+    canvas.width=high?1080:S.W;canvas.height=high?1920:S.H;
+    canvas.style.cssText=isIOS()
+        ? 'position:fixed;right:8px;bottom:76px;width:120px;height:213px;z-index:9999;pointer-events:none'
+        : 'position:fixed;left:-10000px;top:0;pointer-events:none';
     document.body.appendChild(canvas);
     const ctx=canvas.getContext('2d'), sc=makeScene();
     let stream,source,dest,rec,timer,deadline;
     try {
-        stream=canvas.captureStream(30);
+        if(!canvas.captureStream)throw Error('Canvas captureStream is unavailable in this browser.');
+        stream=canvas.captureStream(high?60:30);
         if(buf){
-            actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+            queueAudioError="";
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+            if(isIOS() && queueAudioReady) {
+                const ready=await Promise.race([queueAudioReady,new Promise(r=>setTimeout(()=>r(false),5000))]);
+                if(!ready || actx.state!=='running')throw Error('AudioContext did not start: '+(queueAudioError||actx.state));
+            }
             if(actx.state!=='running')await Promise.race([actx.resume(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Audio is suspended. Tap Start Queue again.')),5000))]);
             dest=actx.createMediaStreamDestination();
             source=actx.createBufferSource();source.buffer=buf;source.connect(dest);
@@ -31797,6 +31809,7 @@ async function recordIndependent(makeScene,buf,onProgress) {
             rec.onerror=e=>reject(e.error||Error('Recording failed'));
             rec.onstop=()=>chunks.length?resolve(new Blob(chunks,{type:rec.mimeType||mime})):reject(Error('Empty recording'));
         });
+        if(high)ctx.setTransform(1.5,0,0,1.5,0,0);
         sc.render(ctx);rec.start(500);if(source)source.start();
         const start=performance.now();
         const renderDone=new Promise((resolve,reject)=>{
@@ -31807,7 +31820,7 @@ async function recordIndependent(makeScene,buf,onProgress) {
                     while(!sc.done && sc.t<target)sc.step(1/60);
                     sc.render(ctx);if(onProgress)onProgress(Math.min(.99,sc.t/sc.T));
                     if(sc.done||sc.t>=sc.T){if(rec.state==='recording')rec.stop();resolve();return;}
-                    timer=setTimeout(tick,33);
+                    timer=setTimeout(tick,high?1000/60:33);
                 }catch(e){reject(e)}
             };tick();
         });
@@ -31857,6 +31870,7 @@ async function recordIndependent(makeScene,buf,onProgress) {
                     lock: true
                 });
                 try {
+                    if(job){job.phase='Preparing scene and audio';job.progress=0;paintQueue();}
                     const o = buildOpts(t);
                     if (!job) actx = actx || new (window.AudioContext || window.webkitAudioContext)();
                     if (!job && actx.state !== 'running') {
@@ -31871,8 +31885,12 @@ async function recordIndependent(makeScene,buf,onProgress) {
                     let buf = null;
                     if (c.music !== 'none') {
                         const pre = S.makeScene(t.kind, o);
-                        while (!pre.done)
+                        let frames=0;
+                        while (!pre.done) {
                             pre.step(1 / 60);
+                            if(++frames % 600 === 0) await new Promise(r=>setTimeout(r,0));
+                        }
+                        if(job){job.phase='Preparing audio';paintQueue();}
                         buf = await S.buildAudio(pre, pre.T, audioOpts(t, c, pre))
                     }
                     let blob = null
@@ -31881,7 +31899,14 @@ async function recordIndependent(makeScene,buf,onProgress) {
                         if (document.fonts && document.fonts.load)
                             await Promise.race([document.fonts.load('800 70px Montserrat'), new Promise(r => setTimeout(r, 2500))])
                     } catch (e) {}
-                    const sup = await SLMP4.supported(!!buf, buf ? buf.sampleRate : 44100);
+                    const iosBest=isIOS() && (ls.get('sl_q')||'hd')!=='fast';
+                    const iosConfig=isIOS()?{codec:iosBest?'avc1.64002a':'avc1.640028',width:iosBest?1080:720,height:iosBest?1920:1280,bitrate:iosBest?20e6:7e6,framerate:iosBest?60:30,
+                        avc:{format:'avc'},latencyMode:'realtime',hardwareAcceleration:'no-preference'}:null;
+                    let sup = await SLMP4.supported(!!buf, buf ? buf.sampleRate : 44100, iosConfig);
+                    if(!sup && iosBest) {
+                        sup=await SLMP4.supported(!!buf,buf?buf.sampleRate:44100,{codec:'avc1.640028',width:720,height:1280,bitrate:7e6,framerate:30,avc:{format:'avc'},latencyMode:'realtime',hardwareAcceleration:'no-preference'});
+                        if(job){job.detail='1080p60 unavailable in this encoder; trying 720p30.';paintQueue();}
+                    }
                     if (sup) {
                         try {
                             const HI = (ls.get('sl_q') || 'hd') !== 'fast' && await (async () => {
@@ -31915,7 +31940,9 @@ async function recordIndependent(makeScene,buf,onProgress) {
                                         l.textContent = 'Welcome back. Carrying on...'
                                 }
                                 ,
+                                onStage: phase=>{if(job){job.phase=phase;paintQueue();}},
                                 onProgress: p => {
+                                    if(job){job.phase='Encoding video';job.progress=p;paintQueue();}
                                     const b = $('#ovp');
                                     if (b)
                                         b.style.width = (p * 100) + '%';
@@ -31927,6 +31954,7 @@ async function recordIndependent(makeScene,buf,onProgress) {
                             } catch (e) {
                                 console.warn('export failed', e);
                                 if (HI) {
+                                    if(job){job.detail='1080p60 export failed: '+String(e.message||e)+'. Retrying at 720p30.';paintQueue();}
                                     const l = $('#ovl');
                                     if (l)
                                         l.textContent = 'Trying again at 720p...';
@@ -31935,13 +31963,15 @@ async function recordIndependent(makeScene,buf,onProgress) {
                                     throw e
                             }
                         } catch (e) {
+                            if(job){job.detail='MP4 export: '+String(e.message||e);paintQueue();}
                             console.warn('MP4 export failed', e);
                             blob = null
                         }
                     }
                     if (!blob) {
+                        if(job){job.phase='Fallback recording';paintQueue();}
                         blob=await recordIndependent(()=>S.makeScene(t.kind,o),buf,p=>{
-                            if(job){job.progress=p;paintQueue();}
+                            if(job){job.phase='Fallback recording';job.progress=p;paintQueue();}
                             const b=$('#ovp');if(b)b.style.width=(p*100)+'%';
                         });
                         if(blob.type.includes('webm'))ext='webm';
@@ -33894,14 +33924,19 @@ async function recordIndependent(makeScene,buf,onProgress) {
             function copyJobValue(v, seen = new WeakMap()) { if (!v || typeof v !== 'object') return v; if (seen.has(v)) return seen.get(v); if (Array.isArray(v)) { const out=[]; seen.set(v,out); v.forEach(x=>out.push(copyJobValue(x,seen))); return out; } if (Object.getPrototypeOf(v)!==Object.prototype) return v; const out={}; seen.set(v,out); for(const k of Object.keys(v)) out[k]=copyJobValue(v[k],seen); return out; }
             function enqueue(t) { if(busy || queueRunning) return; const c=cfg(t); if(!checks(t,c)) return; queueJobs.push({id:String(Date.now())+'-'+Math.random(),t,config:copyJobValue(c),state:'Waiting',take:null}); location.hash='#/queue'; toast('Added to Queue','ok'); }
             function queueView() { return '<div class="wrap tp"><h1>Queue</h1><p class="mut">Videos are made one at a time.</p><div class="row"><button class="btn main" id="qStart">Start Queue</button><button class="btn" id="qSave">Save All</button></div><div id="qList"></div></div>'; }
-            function paintQueue() { const list=$('#qList'); if(!list)return; list.innerHTML=queueJobs.length ? queueJobs.map(j=>'<div class="pan"><b>'+esc(j.t.name)+'</b><p class="mut">'+esc(j.state)+(j.state==='Running'?' · '+esc(j.phase||'Preparing')+' · '+Math.round((j.progress||0)*100)+'%':'')+'</p>'+(j.error?'<p>'+esc(j.error)+'</p>':'')+(j.take?'<button class="btn" data-qs="'+j.id+'">Save</button>':'')+'</div>').join('') : '<p class="mut">Your queue is empty.</p>'; $('#qStart').disabled=queueRunning || !queueJobs.some(j=>j.state==='Waiting'||j.state==='Error'); $('#qSave').disabled=queueRunning || !queueJobs.some(j=>j.take); }
+            function paintQueue() { const list=$('#qList'); if(!list)return; list.innerHTML=queueJobs.length ? queueJobs.map(j=>'<div class="pan"><b>'+esc(j.t.name)+'</b><p class="mut">'+esc(j.state)+(j.state==='Running'?' · '+esc(j.phase||'Preparing')+' · '+Math.round((j.progress||0)*100)+'%':'')+'</p>'+(j.error?'<p>'+esc(j.error)+'</p>':'')+(j.detail?'<p class="mut">'+esc(j.detail)+'</p>':'')+(j.take?'<button class="btn" data-qs="'+j.id+'">Save</button>':'')+'</div>').join('') : '<p class="mut">Your queue is empty.</p>'; $('#qStart').disabled=queueRunning || !queueJobs.some(j=>j.state==='Waiting'||j.state==='Error'); $('#qSave').disabled=queueRunning || !queueJobs.some(j=>j.take); }
             function wireQueue() { paintQueue(); $('#qStart').onclick=runQueue; $('#qSave').onclick=async()=>{ const items=queueJobs.filter(j=>j.take).map(j=>j.take); if(isTouch() && items.length>1){ const files=items.map(v=>new File([v.blob],v.fn||('satislop-'+v.slug+'-'+v.id+'.'+v.ext),{type:v.blob.type||'video/mp4'})); if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:'Satislop videos'});}catch(e){if(e.name!=='AbortError')toast('Use the individual Save buttons.');}return;} toast('Use the individual Save buttons on this device.'); return; } for(const v of items)await saveVideo(v); }; $('#qList').onclick=async e=>{const b=e.target.closest('[data-qs]'); if(b){const j=queueJobs.find(x=>x.id===b.dataset.qs);if(j&&j.take)await saveVideo(j.take);}}; }
+            let queueAudioReady=null, queueAudioError="";
             async function runQueue() { if(queueRunning||busy)return;
   try {
     actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-    if(actx.state==='suspended')actx.resume().catch(()=>{});
+    if(actx.state==='suspended')queueAudioReady=actx.resume().then(()=>{
+      if(actx.state!=='running')throw Error('AudioContext is '+actx.state);
+      return true;
+    }).catch(e=>{queueAudioError=String(e.message||e);return false;});
+    else queueAudioReady=Promise.resolve(actx.state==='running');
   } catch(e) {}
- queueRunning=true; paintQueue(); try { for(const j of queueJobs.filter(x=>x.state==='Waiting'||x.state==='Error')) { j.state='Running'; j.progress=0; j.error=''; paintQueue(); const old=cfgs[j.t.slug]; cfgs[j.t.slug]=copyJobValue(j.config); try { const take=await generate(j.t,j); if(!take)throw Error('Export did not complete'); j.take=take; j.state='Done'; } catch(e){j.state='Error'; j.error=String(e.message||e);} finally {cfgs[j.t.slug]=old; const ov=$('#ov'); if(ov&&!ov.hidden)closeModal(true); paintQueue();} } } finally {queueRunning=false;paintQueue();} }
+ queueRunning=true; paintQueue(); try { for(const j of queueJobs.filter(x=>x.state==='Waiting'||x.state==='Error')) { j.state='Running'; j.progress=0; j.error=''; j.detail=''; paintQueue(); const old=cfgs[j.t.slug]; cfgs[j.t.slug]=copyJobValue(j.config); try { const take=await generate(j.t,j); if(!take)throw Error('Export did not complete'); j.take=take; j.progress=1; j.phase='Complete'; j.state='Done'; } catch(e){j.state='Error'; j.error=String(e.stack||e.message||e);} finally {cfgs[j.t.slug]=old; const ov=$('#ov'); if(ov&&!ov.hidden)closeModal(true); paintQueue();} } } finally {queueRunning=false;paintQueue();} }
             document.addEventListener('click',e=>{if(e.target.closest('[data-direct-export]')&&cur)generate(cur);});
             route();
             libLoad();
