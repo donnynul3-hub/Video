@@ -23802,7 +23802,7 @@
                     ;
                     // phones stop the encoder when you leave the app: wait until you are back, then carry on from the last finished frame
                     const back = () => new Promise(r => {
-                        if (typeof document === 'undefined' || document.visibilityState !== 'hidden')
+                        if (typeof document === 'undefined' || document.visibilityState !== 'hidden' || (navigator.standalone && /iPhone|iPad|iPod/.test(navigator.userAgent)))
                             return r();
                         const f = () => {
                             if (document.visibilityState !== 'hidden') {
@@ -31815,7 +31815,7 @@ async function recordIndependent(makeScene,buf,onProgress) {
         const renderDone=new Promise((resolve,reject)=>{
             const tick=()=>{
                 try {
-                    if(document.hidden){timer=setTimeout(tick,200);return;}
+                    if(document.hidden && !isApp()){timer=setTimeout(tick,200);return;}
                     const target=Math.min(sc.T,(performance.now()-start)/1000);
                     while(!sc.done && sc.t<target)sc.step(1/60);
                     sc.render(ctx);if(onProgress)onProgress(Math.min(.99,sc.t/sc.T));
@@ -31873,6 +31873,8 @@ async function recordIndependent(makeScene,buf,onProgress) {
                     if(job){job.phase='Preparing scene and audio';job.progress=0;paintQueue();}
                     const o = buildOpts(t);
                     if (!job) actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+                    if(!job && isIOS() && isApp() && queueAudioReady && !await Promise.race([queueAudioReady,new Promise(r=>setTimeout(()=>r(false),5000))]))
+                        throw Error('Audio could not start in standalone mode. Tap Export again. '+queueAudioError);
                     if (!job && actx.state !== 'running') {
                         await Promise.race([actx.resume(), new Promise((_,reject)=>setTimeout(()=>reject(Error('Audio is suspended. Tap Export again.')),5000))]);
                     }
@@ -33937,6 +33939,16 @@ async function recordIndependent(makeScene,buf,onProgress) {
     else queueAudioReady=Promise.resolve(actx.state==='running');
   } catch(e) {}
  queueRunning=true; paintQueue(); try { for(const j of queueJobs.filter(x=>x.state==='Waiting'||x.state==='Error')) { j.state='Running'; j.progress=0; j.error=''; j.detail=''; paintQueue(); const old=cfgs[j.t.slug]; cfgs[j.t.slug]=copyJobValue(j.config); try { const take=await generate(j.t,j); if(!take)throw Error('Export did not complete'); j.take=take; j.progress=1; j.phase='Complete'; j.state='Done'; } catch(e){j.state='Error'; j.error=String(e.stack||e.message||e);} finally {cfgs[j.t.slug]=old; const ov=$('#ov'); if(ov&&!ov.hidden)closeModal(true); paintQueue();} } } finally {queueRunning=false;paintQueue();} }
+            document.addEventListener('click', e=>{
+                if(!isIOS() || !isApp() || !e.target.closest('#qStart,#bGen,#mkNow,[data-direct-export]'))return;
+                try {
+                    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+                    if(actx.state!=='running')queueAudioReady=actx.resume().then(()=>actx.state==='running').catch(e=>{
+                        queueAudioError=String(e.message||e);return false;
+                    });
+                    else queueAudioReady=Promise.resolve(true);
+                } catch(e){queueAudioError=String(e.message||e);}
+            },true);
             document.addEventListener('click',e=>{if(e.target.closest('[data-direct-export]')&&cur)generate(cur);});
             route();
             libLoad();
