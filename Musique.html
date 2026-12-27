@@ -10830,7 +10830,8 @@
             .bulkv .bpick .btn {
                 flex: 1
             }
-        </style>
+        .tbar a{min-width:0;flex:1}.tbar{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:400px){.tbar a span{font-size:11px}}
+</style>
     </head>
     <body>
         <div id="app"></div>
@@ -13814,11 +13815,17 @@
                         Silver: [0, 0.06, 1.05]
                     });
                     const TC = tintOf(RCT);
-                    const WL = ['hypnotic', 'galaxy', 'candy'].includes(o.world) ? o.world : 'copper'
+                    const WL = ['hypnotic', 'galaxy', 'candy', 'xmas', 'gold', 'electric', 'solar', 'shatter', 'backdrop'].includes(o.world) ? o.world : 'copper'
                       , BCOL = WL !== 'copper' && (!o.ballColor || o.ballColor === 'Copper') ? ({
                         hypnotic: 'Red',
                         galaxy: 'Gold',
-                        candy: 'Blue'
+                        candy: 'Blue',
+                        xmas: 'Gold',
+                        gold: 'Gold',
+                        electric: 'White',
+                        solar: 'Gold',
+                        shatter: 'Red',
+                        backdrop: 'Pink'
                     })[WL] : o.ballColor;
                     const BCT = specOf(BCOL, {
                         White: [0, 0.03, 1.06],
@@ -13848,7 +13855,7 @@
                     const CST = ['neon', 'big', 'small'].includes(o.counterStyle) ? o.counterStyle : 'classic'
                       , CMB = !!o.combo
                       , ENDF = ['confetti', 'shockwave'].includes(o.endFx) ? o.endFx : 'flash'
-                      , RB = !!o.rainbow && !['hypnotic', 'galaxy', 'candy'].includes(o.world);
+                      , RB = !!o.rainbow && !['hypnotic', 'galaxy', 'candy', 'xmas', 'gold', 'electric', 'solar', 'shatter', 'backdrop'].includes(o.world);
                     const FACE = ( () => {
                         const f = o.ballFace;
                         if (!f)
@@ -14591,7 +14598,11 @@
                     const WBASE = {
                         hypnotic: 352,
                         galaxy: 255,
-                        candy: 330
+                        candy: 330,
+                        electric: 25,
+                        solar: 44,
+                        shatter: 250,
+                        backdrop: 330
                     }[WL] || 25
                       , WT = c => WHUE === null ? c : hueRot(c, WHUE - WBASE, WSAT);
                     const tintCanvas = (src, key) => {
@@ -14624,7 +14635,13 @@
                     const ACC = WL === 'copper' ? [255, 154, 74] : WT({
                         hypnotic: [255, 42, 61],
                         galaxy: [127, 200, 255],
-                        candy: [255, 126, 182]
+                        candy: [255, 126, 182],
+                        xmas: [255, 206, 110],
+                        gold: [255, 206, 110],
+                        electric: [255, 120, 60],
+                        solar: [255, 206, 80],
+                        shatter: [130, 70, 255],
+                        backdrop: [255, 96, 200]
                     }[WL]);
                     const rbT = (c, k, t) => {
                         const r = c[0] / 255
@@ -14642,7 +14659,139 @@
                         return [clamp(q[0], 0, 255), clamp(q[1], 0, 255), clamp(q[2], 0, 255)];
                     }
                     ;
+                    // Christmas: ribbon bands, fairy lights and falling snow round a snow globe. Midnight Gold (ambassadors): black and gold with gold dust.
+                    const XM = WL === 'xmas' || WL === 'gold'
+                      , XP = !XM ? null : WL === 'gold' ? {
+                        bands: [[20, 17, 13], [34, 27, 16], [214, 164, 66], [24, 20, 14], [40, 31, 18], [255, 226, 158]],
+                        dark: [5, 4, 3],
+                        bg: [[44, 33, 14], [14, 11, 7], [4, 3, 3]],
+                        lights: [[255, 214, 120], [255, 240, 200], [255, 190, 80], [255, 226, 160]],
+                        hole: [[46, 35, 17], [9, 7, 5]],
+                        snow: '255,216,130',
+                        hk: '#1c1404',
+                        eg: '#c98f2c'
+                    } : ({
+                        cane: {
+                            bands: [[214, 30, 48], [248, 243, 236], [196, 22, 42], [248, 243, 236], [226, 44, 60], [255, 250, 246]],
+                            dark: [44, 6, 14],
+                            bg: [[92, 14, 30], [44, 8, 20], [16, 4, 12]],
+                            lights: [[255, 236, 200], [255, 255, 255], [255, 120, 120], [255, 214, 130]],
+                            hole: [[120, 18, 36], [40, 6, 18]],
+                            snow: '255,255,255',
+                            hk: '#4a0713',
+                            eg: '#e23a4d'
+                        },
+                        pine: {
+                            bands: [[18, 92, 66], [26, 116, 82], [200, 222, 226], [14, 78, 58], [34, 128, 92], [232, 242, 244]],
+                            dark: [3, 22, 20],
+                            bg: [[12, 66, 58], [6, 34, 36], [3, 14, 20]],
+                            lights: [[210, 240, 255], [255, 255, 255], [160, 255, 210], [255, 226, 160]],
+                            hole: [[18, 78, 74], [4, 26, 34]],
+                            snow: '238,250,255',
+                            hk: '#04231d',
+                            eg: '#3fb488'
+                        },
+                        ginger: {
+                            bands: [[150, 82, 38], [176, 100, 48], [252, 238, 214], [134, 70, 32], [190, 112, 56], [196, 40, 44]],
+                            dark: [30, 13, 6],
+                            bg: [[92, 46, 22], [44, 21, 12], [18, 8, 6]],
+                            lights: [[255, 214, 120], [255, 110, 100], [255, 246, 226], [130, 220, 150]],
+                            hole: [[112, 58, 28], [38, 17, 9]],
+                            snow: '255,250,240',
+                            hk: '#3a1a0a',
+                            eg: '#d98a48'
+                        },
+                        aurora: {
+                            bands: [[20, 60, 112], [22, 130, 140], [70, 226, 178], [44, 48, 128], [104, 74, 196], [180, 150, 255]],
+                            dark: [4, 9, 32],
+                            bg: [[18, 92, 104], [22, 26, 78], [6, 7, 28]],
+                            lights: [[140, 255, 220], [200, 180, 255], [255, 255, 255], [120, 220, 255]],
+                            hole: [[24, 96, 108], [10, 14, 52]],
+                            snow: '232,250,255',
+                            hk: '#0a1040',
+                            eg: '#6f7bff'
+                        },
+                        star: {
+                            bands: [[24, 52, 116], [34, 74, 150], [226, 236, 252], [18, 40, 96], [52, 98, 180], [236, 192, 92]],
+                            dark: [4, 9, 28],
+                            bg: [[28, 58, 124], [12, 24, 66], [4, 8, 26]],
+                            lights: [[255, 224, 150], [255, 255, 255], [160, 205, 255], [255, 206, 110]],
+                            hole: [[34, 66, 140], [8, 16, 52]],
+                            snow: '255,255,255',
+                            hk: '#0a1644',
+                            eg: '#e0ab45'
+                        }
+                    })[o.xlook] || {
+                        bands: [[176, 22, 38], [204, 34, 48], [246, 234, 214], [14, 92, 58], [20, 116, 72], [222, 170, 72]],
+                        dark: [16, 7, 14],
+                        bg: [[28, 42, 92], [12, 18, 50], [5, 7, 22]],
+                        lights: [[255, 214, 120], [255, 96, 90], [120, 240, 160], [255, 246, 226]],
+                        hole: [[32, 52, 112], [8, 13, 40]],
+                        snow: '255,255,255',
+                        hk: '#2a0610',
+                        eg: '#e0484f'
+                    };
+                    const XGL = !XM ? null : XP.lights.map(c => {
+                        const k = makeCanvas(48, 48)
+                          , q = k.getContext('2d')
+                          , gr = q.createRadialGradient(24, 24, 0, 24, 24, 24);
+                        gr.addColorStop(0, 'rgba(255,255,255,1)');
+                        gr.addColorStop(0.13, css(mixc(c, [255, 255, 255], 0.55), 1));
+                        gr.addColorStop(0.3, css(c, 0.5));
+                        gr.addColorStop(1, css(c, 0));
+                        q.fillStyle = gr;
+                        q.fillRect(0, 0, 48, 48);
+                        return k;
+                    }
+                    );
+                    const XSN = !XM ? null : ( () => {
+                        const k = makeCanvas(32, 32)
+                          , q = k.getContext('2d')
+                          , gr = q.createRadialGradient(16, 16, 0, 16, 16, 16);
+                        gr.addColorStop(0, 'rgba(' + XP.snow + ',1)');
+                        gr.addColorStop(0.45, 'rgba(' + XP.snow + ',0.85)');
+                        gr.addColorStop(1, 'rgba(' + XP.snow + ',0)');
+                        q.fillStyle = gr;
+                        q.fillRect(0, 0, 32, 32);
+                        const rr = mulberry(seed + 2412)
+                          , f = [];
+                        for (let i = 0; i < 120; i++) {
+                            const d = Math.pow(rr(), 2.4);
+                            f.push([rr() * (W + 80), rr() * (H + 60), 5 + d * 17, 46 + d * 130, rr() * TAU, 8 + rr() * 22, 0.55 + rr() * 0.4 - d * 0.1]);
+                        }
+                        return {
+                            k,
+                            f
+                        };
+                    }
+                    )();
+                    const xSnow = (ctx, t, fade) => {
+                        ctx.save();
+                        for (const q of XSN.f) {
+                            const y = (q[1] + q[3] * t) % (H + 60) - 30
+                              , x = (q[0] + t * 9 + Math.sin(t * 0.8 + q[4]) * q[5]) % (W + 80) - 40;
+                            ctx.globalAlpha = q[6] * fade;
+                            ctx.drawImage(XSN.k, x - q[2] / 2, y - q[2] / 2, q[2], q[2]);
+                        }
+                        ctx.restore();
+                    }
+                    ;
                     const wBg = (ctx, t, fade) => {
+                        if (XM) {
+                            const gr = ctx.createRadialGradient(X0, Y0, 0, X0, Y0, 950);
+                            gr.addColorStop(0, css(XP.bg[0]));
+                            gr.addColorStop(0.5, css(XP.bg[1]));
+                            gr.addColorStop(1, css(XP.bg[2]));
+                            ctx.fillStyle = gr;
+                            ctx.fillRect(0, 0, W, H);
+                            for (let i = 0; i < STARS.length; i += 2) {
+                                const st = STARS[i]
+                                  , a = st[3] * (0.6 + 0.4 * Math.sin(t * 1.7 + st[5])) * fade;
+                                ctx.fillStyle = 'rgba(' + XP.snow + ',' + a + ')';
+                                ctx.fillRect(st[0] - st[2] / 2, st[1] - st[2] / 2, st[2], st[2]);
+                            }
+                            return;
+                        }
                         if (WL === 'hypnotic') {
                             const gr = ctx.createRadialGradient(X0, Y0, 0, X0, Y0, 900);
                             gr.addColorStop(0, css(WT([190, 8, 30])));
@@ -14771,6 +14920,63 @@
                             g.globalCompositeOperation = 'source-over';
                             return;
                         }
+                        if (XM) {
+                            const k0 = Math.floor(s / LN) - 1
+                              , kN = Math.ceil(Math.min(jEnd, j1 + 1) / LN)
+                              , n = XP.bands.length
+                              , lit = 0.66 + 0.34 * lv
+                              , ring = (r, lw, st) => {
+                                g.strokeStyle = st;
+                                g.lineWidth = lw;
+                                g.beginPath();
+                                g.arc(X0, Y0, Math.max(1, r), 0, TAU);
+                                g.stroke();
+                            }
+                            ;
+                            for (let k = k0; k <= kN; k++) {
+                                const rIn = R0 + (k * LN - s) * RH
+                                  , rw = LN * RH
+                                  , rm = rIn + rw / 2;
+                                if (rIn + rw < R0 - 1)
+                                    continue;
+                                if (rIn > RMAX)
+                                    break;
+                                const c = mixc(mixc(XP.dark, XP.bands[((k % n) + n) % n], clamp(lit * (1.08 - (rm - R0) / 800), 0.14, 1)), [255, 255, 255], 0.015 * lv + 0.08 * bp);
+                                ring(Math.max(R0, rm), rw + 0.7, css(c, fade));
+                                ring(Math.max(R0, rIn + 1.4), 1.8, 'rgba(255,255,255,' + (0.26 * lit * fade) + ')');
+                                ring(Math.max(R0, rIn + rw - 1.4), 2.6, css(XP.dark, 0.42 * fade));
+                            }
+                            g.globalCompositeOperation = 'source-atop';
+                            const sh = g.createLinearGradient(X0 - 460, Y0 - 700, X0 + 340, Y0 + 460);
+                            sh.addColorStop(0, 'rgba(255,255,255,0.15)');
+                            sh.addColorStop(0.42, 'rgba(255,255,255,0.02)');
+                            sh.addColorStop(1, 'rgba(0,0,0,0.2)');
+                            g.fillStyle = sh;
+                            g.fillRect(0, 0, W, H);
+                            g.globalCompositeOperation = 'source-over';
+                            // fairy lights: a string on every third band, flowing in with the rings, twinkling, and brighter on the beat
+                            g.save();
+                            g.globalCompositeOperation = 'lighter';
+                            for (let k = Math.ceil((k0 + 1) / 3) * 3; k <= kN; k += 3) {
+                                const r = R0 + (k * LN - s) * RH;
+                                if (r < R0 + 5 || r > RMAX)
+                                    continue;
+                                const m = Math.round(TAU * r / 50)
+                                  , rot = k * 0.37 + t * 0.06 * (k & 1 ? 1 : -1)
+                                  , sz = 19 + 8 * bp + 3 * lv;
+                                for (let q = 0; q < m; q++) {
+                                    const a = rot + q * TAU / m
+                                      , x = X0 + Math.cos(a) * r
+                                      , y = Y0 + Math.sin(a) * r;
+                                    if (x < -14 || x > W + 14 || y < -14 || y > H + 14)
+                                        continue;
+                                    g.globalAlpha = clamp((0.42 + 0.4 * lv + 0.3 * bp) * (0.62 + 0.38 * Math.sin(t * 3.1 + q * 2.4 + k)), 0, 1) * fade;
+                                    g.drawImage(XGL[(q + (k / 3 | 0)) & 3], x - sz / 2, y - sz / 2, sz, sz);
+                                }
+                            }
+                            g.restore();
+                            return;
+                        }
                         // candy: glossy bands of colour, six rings wide, that wobble like jelly when the ball hits
                         const k0 = Math.floor(s / LN) - 1
                           , kN = Math.ceil(Math.min(jEnd, j1 + 1) / LN)
@@ -14810,6 +15016,77 @@
                     const wHole = (ctx, t, lv, bp, fade) => {
                         ctx.save();
                         ctx.globalAlpha = fade;
+                        if (XM) {
+                            // the snow globe
+                            const gr = ctx.createRadialGradient(X0 - 20, Y0 - 34, 8, X0, Y0, R0);
+                            gr.addColorStop(0, css(mixc(XP.hole[0], [255, 255, 255], 0.05 + 0.1 * lv + 0.08 * bp)));
+                            gr.addColorStop(1, css(XP.hole[1]));
+                            ctx.fillStyle = gr;
+                            ctx.beginPath();
+                            ctx.arc(X0, Y0, R0 + 0.4, 0, TAU);
+                            ctx.fill();
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.arc(X0, Y0, R0, 0, TAU);
+                            ctx.clip();
+                            if (WL === 'xmas') {
+                                const tree = (x, y, h, a) => {
+                                    ctx.fillStyle = css(mixc(XP.hole[1], [0, 0, 0], 0.25), a);
+                                    for (let q = 0; q < 3; q++) {
+                                        const yy = y - h * (0.18 + q * 0.27)
+                                          , ww = h * (0.34 - q * 0.08);
+                                        ctx.beginPath();
+                                        ctx.moveTo(x, yy - h * 0.42);
+                                        ctx.lineTo(x + ww, yy);
+                                        ctx.lineTo(x - ww, yy);
+                                        ctx.closePath();
+                                        ctx.fill();
+                                    }
+                                }
+                                ;
+                                tree(X0 - 62, Y0 + 90, 58, 0.85);
+                                tree(X0 - 30, Y0 + 98, 40, 0.7);
+                                tree(X0 + 64, Y0 + 90, 66, 0.85);
+                                tree(X0 + 32, Y0 + 98, 38, 0.7);
+                                ctx.fillStyle = 'rgba(' + XP.snow + ',0.92)';
+                                ctx.beginPath();
+                                ctx.moveTo(X0 - R0, Y0 + 84);
+                                ctx.quadraticCurveTo(X0 - 50, Y0 + 70, X0 + 4, Y0 + 90);
+                                ctx.quadraticCurveTo(X0 + 60, Y0 + 102, X0 + R0, Y0 + 78);
+                                ctx.lineTo(X0 + R0, Y0 + R0);
+                                ctx.lineTo(X0 - R0, Y0 + R0);
+                                ctx.closePath();
+                                ctx.fill();
+                            }
+                            for (const st of HSTARS) {
+                                const y = ((st[1] + R0 + t * (12 + st[2] * 9)) % (2 * R0)) - R0
+                                  , x = st[0] + Math.sin(t + st[5]) * 5;
+                                ctx.fillStyle = 'rgba(' + XP.snow + ',' + (0.3 + st[3] * 0.6) + ')';
+                                ctx.beginPath();
+                                ctx.arc(X0 + x, Y0 + y, st[2] * 0.95, 0, TAU);
+                                ctx.fill();
+                            }
+                            const gl = ctx.createLinearGradient(X0 - R0, Y0 - R0, X0 + 20, Y0 + 20);
+                            gl.addColorStop(0, 'rgba(255,255,255,0.2)');
+                            gl.addColorStop(1, 'rgba(255,255,255,0)');
+                            ctx.fillStyle = gl;
+                            ctx.beginPath();
+                            ctx.arc(X0, Y0, R0, 0, TAU);
+                            ctx.fill();
+                            ctx.restore();
+                            const rm = ctx.createLinearGradient(X0 - R0, Y0 - R0, X0 + R0, Y0 + R0);
+                            rm.addColorStop(0, '#fff0c4');
+                            rm.addColorStop(0.45, '#dba648');
+                            rm.addColorStop(0.7, '#8f6220');
+                            rm.addColorStop(1, '#ffe2a0');
+                            ctx.strokeStyle = rm;
+                            ctx.lineWidth = 4.5;
+                            ctx.beginPath();
+                            ctx.arc(X0, Y0, R0 + 0.8, 0, TAU);
+                            ctx.stroke();
+                            ctx.restore();
+                            return;
+                        }
                         if (WL === 'hypnotic') {
                             ctx.fillStyle = 'rgb(8,8,8)';
                             ctx.beginPath();
@@ -14849,6 +15126,32 @@
                             ctx.beginPath();
                             ctx.arc(X0, Y0, R0 + 0.4, 0, TAU);
                             ctx.fill();
+                            ctx.globalCompositeOperation = 'lighter';
+                            const ag = ctx.createRadialGradient(X0, Y0, RC, X0, Y0, R0 * 1.22);
+                            ag.addColorStop(0, 'rgba(255,248,225,' + (0.95 * k) + ')');
+                            ag.addColorStop(0.22, 'rgba(255,196,120,' + (0.8 * k) + ')');
+                            ag.addColorStop(0.45, 'rgba(255,120,50,' + (0.5 * k) + ')');
+                            ag.addColorStop(1, 'rgba(200,60,30,0)');
+                            ctx.fillStyle = ag;
+                            ctx.beginPath();
+                            ctx.arc(X0, Y0, R0 * 1.22, 0, TAU);
+                            ctx.arc(X0, Y0, RC, 0, TAU, true);
+                            ctx.fill();
+                            ctx.lineWidth = R0 * 0.12;
+                            for (let q = 0; q < 36; q++) {
+                                const a0 = q / 36 * TAU
+                                  , b = 0.5 + 0.5 * Math.cos(a0 - t * 1.4)
+                                  , wv = 0.5 + 0.5 * Math.sin(a0 * 5 + t * 3.1);
+                                ctx.strokeStyle = 'rgba(255,' + (200 + 40 * b | 0) + ',' + (150 + 80 * b | 0) + ',' + (0.07 + 0.28 * b * wv) * k + ')';
+                                ctx.beginPath();
+                                ctx.arc(X0, Y0, RC + R0 * 0.07, a0, a0 + TAU / 36 + 0.02);
+                                ctx.stroke();
+                            }
+                            ctx.strokeStyle = 'rgba(255,250,235,' + (0.85 * k) + ')';
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.arc(X0, Y0, RC + 0.5, 0, TAU);
+                            ctx.stroke();
                             ctx.restore();
                             return;
                         }
@@ -14877,8 +15180,650 @@
                         ctx.restore();
                     }
                     ;
+                    // ---------- looks: Electric (cracking neon lines), Solar (shimmering gold), Shatter (rings that burst into dust), Backdrop (neon octagons over your own photos)
+                    const LK = ['electric', 'solar', 'shatter', 'backdrop'].includes(WL) ? WL : '';
+                    const LWP = LK === 'electric' ? 260 : LK === 'shatter' ? 700 : LK === 'backdrop' ? 175 : 0;
+                    // perspective: rings sit closer together near the hole
+                    const lkR = d => LWP && d > 0 ? R0 + d * (1 + d / LWP) : R0 + d
+                      , lkW = d => LWP && d > 0 ? 1 + 2 * d / LWP : 1;
+                    const LKP = LK === 'backdrop' && Array.isArray(o.photos) ? o.photos.filter(Boolean).slice(0, 5) : [];
+                    const lkMix = (A, u) => {
+                        const n = A.length
+                          , f = ((u % 1) + 1) % 1 * n
+                          , i = Math.floor(f) % n;
+                        return mixc(A[i], A[(i + 1) % n], f - Math.floor(f));
+                    }
+                    ;
+                    const lkHue = t => WT(lkMix([[255, 128, 44], [255, 226, 48], [255, 210, 44], [255, 104, 40], [255, 40, 50], [255, 44, 52]], t * 0.07 + 0.01));
+                    const LBL = LK ? makeCanvas(90, 160) : null;
+                    const LOPEN = LK ? S.map(q => [q.a, ESC && q.kind === 'last' ? T : q.b]) : [];
+                    const lkSeg = t => {
+                        let k = -1;
+                        for (let i = 0; i < S.length; i++)
+                            if (t >= S[i].a)
+                                k = i;
+                        return k;
+                    }
+                    ;
+                    const lkGap = (t, s) => {
+                        const j = Math.max(0, Math.min(NR - 1, Math.floor(s) + 1));
+                        return [GA0[j] + OM[j] * (Math.min(t, T) - TJ[j]), hwAt(j, R0)];
+                    }
+                    ;
+                    const lkBg = (ctx, t, lv, bp, fade) => {
+                        const fillR = (a, b, c) => {
+                            const gr = ctx.createRadialGradient(X0, Y0, 0, X0, Y0, 950);
+                            gr.addColorStop(0, css(WT(a)));
+                            gr.addColorStop(0.5, css(WT(b)));
+                            gr.addColorStop(1, css(WT(c)));
+                            ctx.fillStyle = gr;
+                            ctx.fillRect(0, 0, W, H);
+                        }
+                        ;
+                        if (LK === 'electric') {
+                            fillR([40, 9, 11], [28, 5, 7], [20, 4, 6]);
+                            return;
+                        }
+                        if (LK === 'solar') {
+                            fillR([30, 24, 62], [15, 13, 34], [11, 9, 26]);
+                            return;
+                        }
+                        if (LK === 'shatter') {
+                            ctx.fillStyle = '#000';
+                            ctx.fillRect(0, 0, W, H);
+                            return;
+                        }
+                        fillR([34, 18, 26], [26, 14, 21], [18, 10, 16]);
+                        if (LKP.length) {
+                            // the photo: barely there while the ball is trapped, bright while the rings are away, a new one every breakout, always drifting
+                            const k = Math.max(0, lkSeg(t))
+                              , im = LKP[k % LKP.length]
+                              , iw = im.naturalWidth || im.width
+                              , ih = im.naturalHeight || im.height
+                              , z = 1.05 + 0.05 * Math.sin(t * 0.32 + k) + 0.025 * bp
+                              , sc = Math.max(W / iw, H / ih) * z
+                              , dw = iw * sc
+                              , dh = ih * sc;
+                            ctx.save();
+                            ctx.globalAlpha = (0.2 + 0.74 * lv) * fade;
+                            ctx.drawImage(im, (W - dw) / 2 + Math.sin(t * 0.21 + k * 2) * 10, (H - dh) / 2 + Math.cos(t * 0.17 + k) * 12, dw, dh);
+                            ctx.restore();
+                            const vg = ctx.createRadialGradient(X0, Y0, 220, X0, Y0, 900);
+                            vg.addColorStop(0, 'rgba(18,8,16,0)');
+                            vg.addColorStop(1, 'rgba(18,8,16,0.72)');
+                            ctx.fillStyle = vg;
+                            ctx.fillRect(0, 0, W, H);
+                        }
+                    }
+                    ;
+                    const lkField = (g, t, s, lv, bp, fade, j1, jEnd) => {
+                        const dEnd = (Math.min(jEnd, j1 + 1) - s) * RH
+                          , lines = (n, fn) => {
+                            for (let j = Math.ceil((s - 1) / n) * n; j <= Math.min(jEnd, j1 + 1); j += n) {
+                                const d = (j - s) * RH
+                                  , r = lkR(d);
+                                if (r > RMAX)
+                                    break;
+                                if (r < R0 - 1)
+                                    continue;
+                                fn(j / n, r, lkW(d), d);
+                            }
+                        }
+                        ;
+                        if (LK === 'electric') {
+                            const c = lkHue(t);
+                            lines(2, (k, r, w) => {
+                                const near = Math.exp(-(r - R0) / 170);
+                                g.strokeStyle = css(mixc(mixc(c, WT([255, 120, 50]), 0.3 * near), [255, 255, 255], 0.04 + 0.08 * lv + 0.2 * bp), fade);
+                                g.lineWidth = 2.05 * Math.min(w, 2.4) + 0.25 * bp;
+                                g.beginPath();
+                                g.arc(X0, Y0, r, 0, TAU);
+                                g.stroke();
+                            }
+                            );
+                            g.globalCompositeOperation = 'source-atop';
+                            const sh = g.createRadialGradient(X0, Y0, R0, X0, Y0, 860);
+                            sh.addColorStop(0, 'rgba(20,0,0,0)');
+                            sh.addColorStop(1, 'rgba(20,0,0,' + (0.16 - 0.1 * lv) + ')');
+                            g.fillStyle = sh;
+                            g.fillRect(0, 0, W, H);
+                            g.globalCompositeOperation = 'source-over';
+                            return;
+                        }
+                        if (LK === 'solar') {
+                            const rE = Math.min(RMAX, R0 + dEnd);
+                            g.fillStyle = css(mixc([26, 17, 16], [150, 88, 14], lv), fade);
+                            g.beginPath();
+                            g.arc(X0, Y0, rE, 0, TAU);
+                            g.fill();
+                            g.strokeStyle = 'rgba(255,255,255,' + fade + ')';
+                            g.lineWidth = 2.5 + 0.7 * lv;
+                            lines(2, (k, r) => {
+                                g.beginPath();
+                                g.arc(X0, Y0, r, 0, TAU);
+                                g.stroke();
+                            }
+                            );
+                            // the sheen: bright, gold and bronze wedges sweeping round, like light on a record
+                            g.globalCompositeOperation = 'source-atop';
+                            const up = 0.42 * lv + 0.16 * bp
+                              , C = [[255, 250, 214], [240, 184, 40], [122, 76, 18], [186, 128, 26], [255, 240, 170], [214, 150, 26], [92, 56, 18], [196, 134, 26]].map(q => css(WT(mixc(q, [255, 196, 40], up))));
+                            let cg;
+                            if (g.createConicGradient) {
+                                cg = g.createConicGradient(t * 0.55, X0, Y0);
+                                C.forEach( (q, i) => cg.addColorStop(i / C.length, q));
+                                cg.addColorStop(1, C[0]);
+                            } else {
+                                const a = t * 0.55;
+                                cg = g.createLinearGradient(X0 - Math.cos(a) * 760, Y0 - Math.sin(a) * 760, X0 + Math.cos(a) * 760, Y0 + Math.sin(a) * 760);
+                                C.slice(0, 5).forEach( (q, i) => cg.addColorStop(i / 4, q));
+                            }
+                            g.globalAlpha = 0.8;
+                            g.fillStyle = cg;
+                            g.fillRect(0, 0, W, H);
+                            g.globalAlpha = 1;
+                            const rg = g.createRadialGradient(X0, Y0, R0, X0, Y0, 820);
+                            rg.addColorStop(0, 'rgba(255,238,140,' + (0.16 + 0.5 * lv + 0.1 * bp) + ')');
+                            rg.addColorStop(0.14, 'rgba(255,206,60,' + (0.02 + 0.24 * lv) + ')');
+                            rg.addColorStop(0.45, 'rgba(240,160,30,' + 0.08 * lv + ')');
+                            rg.addColorStop(1, 'rgba(40,20,4,' + (0.42 - 0.12 * lv) + ')');
+                            g.fillStyle = WHUE === null ? rg : css(WT([255, 214, 80]), 0.12 + 0.2 * lv);
+                            g.fillRect(0, 0, W, H);
+                            g.globalCompositeOperation = 'source-over';
+                            return;
+                        }
+                        if (LK === 'shatter') {
+                            const rE = Math.min(RMAX, lkR(dEnd));
+                            g.fillStyle = 'rgba(255,255,255,' + fade + ')';
+                            g.beginPath();
+                            g.arc(X0, Y0, rE, 0, TAU);
+                            g.fill();
+                            const A = WT([24, 20, 214])
+                              , B = WT(lkMix([[128, 14, 190], [214, 20, 150], [96, 40, 220]], t * 0.06));
+                            lines(4, (k, r, w) => {
+                                g.strokeStyle = css((((k % 2) + 2) % 2) ? A : B, fade);
+                                g.lineWidth = 4.7 * w;
+                                g.beginPath();
+                                g.arc(X0, Y0, r, 0, TAU);
+                                g.stroke();
+                            }
+                            );
+                            return;
+                        }
+                        // backdrop: octagons turned a little further each time, orange then pink, over a warm glow
+                        const wash = g.createRadialGradient(X0, Y0, R0 * 0.9, X0, Y0, 800);
+                        wash.addColorStop(0, css(WT([158, 62, 34]), 0.95 * fade));
+                        wash.addColorStop(0.3, css(WT([98, 32, 46]), 0.92 * fade));
+                        wash.addColorStop(1, css(WT([48, 17, 46]), 0.92 * fade));
+                        g.fillStyle = wash;
+                        g.beginPath();
+                        g.arc(X0, Y0, Math.min(RMAX, lkR(dEnd)), 0, TAU);
+                        g.fill();
+                        g.lineWidth = 1.4;
+                        g.strokeStyle = css(WT([255, 170, 90]), 0.22 * fade);
+                        for (let q = 0; q < 22; q++) {
+                            g.beginPath();
+                            for (let i = 0; i <= 14; i++) {
+                                const r = R0 + i * 58
+                                  , a = q / 22 * TAU + t * 0.1 + Math.sin(i * 0.35 + t * 0.5) * 0.35;
+                                const x = X0 + Math.cos(a) * r
+                                  , y = Y0 + Math.sin(a) * r;
+                                if (i)
+                                    g.lineTo(x, y);
+                                else
+                                    g.moveTo(x, y);
+                            }
+                            g.stroke();
+                        }
+                        g.lineJoin = 'round';
+                        lines(8, (k, r, w, d) => {
+                            const c = (((k % 2) + 2) % 2) ? WT([255, 78, 158]) : WT([255, 178, 58])
+                              , rot = 0.13 * Math.sin(t * 0.7) + k * (0.055 + 0.03 * Math.sin(t * 0.4)) + t * 0.12
+                              , rr = Math.max(R0, r) * 1.03;
+                            g.beginPath();
+                            for (let i = 0; i < 8; i++) {
+                                const a = rot + i * TAU / 8
+                                  , x = X0 + Math.cos(a) * rr
+                                  , y = Y0 + Math.sin(a) * rr;
+                                if (i)
+                                    g.lineTo(x, y);
+                                else
+                                    g.moveTo(x, y);
+                            }
+                            g.closePath();
+                            const lw = Math.min(4.6, 1.9 + 1.1 * w);
+                            g.strokeStyle = css(c, 0.26 * fade);
+                            g.lineWidth = lw * 2.7;
+                            g.stroke();
+                            g.strokeStyle = css(mixc(c, [255, 255, 255], 0.12 + 0.25 * bp), fade);
+                            g.lineWidth = lw;
+                            g.stroke();
+                        }
+                        );
+                    }
+                    ;
+                    // rainbow on every world and look: the rings keep their own light and dark, the colours run outwards through the spectrum
+                    const RBL = !!o.rainbow && WL !== 'copper' && !XM;
+                    const lkRainbow = (g, t, s, lv, fade, j1, jEnd) => {
+                        const d = (Math.min(jEnd, j1 + 1) - s) * RH
+                          , rE = Math.min(RMAX, LK ? lkR(d) : R0 + d);
+                        if (rE <= 1)
+                            return;
+                        const gr = g.createRadialGradient(X0, Y0, 0, X0, Y0, RMAX)
+                          , n = 36
+                          , L2 = LK === 'solar' ? 0.5 : LK === 'shatter' || WL === 'hypnotic' ? 0.6 : 0.58;
+                        for (let i = 0; i <= n; i++)
+                            gr.addColorStop(i / n, css(hsl(((i / n * 2.4 - t * 0.16) % 1 + 1) % 1, 1, L2)));
+                        g.save();
+                        g.beginPath();
+                        g.arc(X0, Y0, rE, 0, TAU);
+                        g.clip();
+                        g.fillStyle = gr;
+                        g.globalAlpha = fade;
+                        if (LK === 'electric') {
+                            g.globalCompositeOperation = 'source-atop';
+                            g.globalAlpha = 0.92 * fade;
+                            g.fillRect(0, 0, W, H);
+                        } else if (LK === 'shatter' || WL === 'hypnotic') {
+                            g.globalCompositeOperation = LK ? 'color' : 'multiply';
+                            g.fillRect(0, 0, W, H);
+                        } else {
+                            g.globalCompositeOperation = 'color';
+                            g.fillRect(0, 0, W, H);
+                        }
+                        if (LK === 'solar') {
+                            g.globalCompositeOperation = 'multiply';
+                            g.globalAlpha = (0.2 + 0.55 * lv) * fade;
+                            g.fillRect(0, 0, W, H);
+                        }
+                        g.restore();
+                        g.globalCompositeOperation = 'source-over';
+                    }
+                    ;
+                    // soft light spilling off the rings: the frame shrunk and laid back over itself
+                    const lkBloom = (ctx, a) => {
+                        if (a < 0.02)
+                            return;
+                        const q = LBL.getContext('2d');
+                        q.globalCompositeOperation = 'copy';
+                        q.drawImage(L, 0, 0, 90, 160);
+                        ctx.save();
+                        ctx.globalCompositeOperation = 'lighter';
+                        ctx.globalAlpha = Math.min(1, a);
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.drawImage(LBL, 0, 0, W, H);
+                        ctx.restore();
+                    }
+                    ;
+                    const lkHole = (ctx, t, s, lv, bp, fade) => {
+                        ctx.save();
+                        ctx.globalAlpha = fade;
+                        const disc = (r, a, b) => {
+                            const gr = ctx.createRadialGradient(X0, Y0, 0, X0, Y0, r);
+                            gr.addColorStop(0, css(WT(a)));
+                            gr.addColorStop(1, css(WT(b)));
+                            ctx.fillStyle = gr;
+                            ctx.beginPath();
+                            ctx.arc(X0, Y0, r, 0, TAU);
+                            ctx.fill();
+                        }
+                        ;
+                        if (LK === 'electric')
+                            disc(R0 + 0.4, [34, 8, 10], [26, 5, 7]);
+                        else if (LK === 'shatter') {
+                            ctx.fillStyle = '#000';
+                            ctx.beginPath();
+                            ctx.arc(X0, Y0, R0 + 0.4, 0, TAU);
+                            ctx.fill();
+                        } else if (LK === 'solar') {
+                            disc(R0 + 0.4, [27, 21, 58], [22, 17, 46]);
+                            const gp = lkGap(t, s)
+                              , a0 = gp[0] + gp[1]
+                              , a1 = gp[0] - gp[1] + TAU;
+                            ctx.lineCap = 'butt';
+                            ctx.strokeStyle = css(WT([255, 226, 128]), 0.3 + 0.65 * lv);
+                            ctx.lineWidth = 2 + 2 * lv;
+                            ctx.beginPath();
+                            ctx.arc(X0, Y0, R0 + 0.5, a0, a1);
+                            ctx.stroke();
+                            // glitter gathering on the inside of the rim while the rings pour in
+                            const n = Math.round(40 + 420 * lv);
+                            for (let i = 0; i < n; i++) {
+                                const u = h01(i * 5 + 11)
+                                  , a = a0 + u * (a1 - a0) + 0.05 * Math.sin(t * 2 + i)
+                                  , life = (t * (0.7 + h01(i * 3) * 1.1) + h01(i * 7)) % 1
+                                  , r = R0 - 1 - Math.pow(life, 0.8) * (4 + 26 * h01(i * 13)) * (0.4 + 0.6 * lv)
+                                  , al = (1 - life) * (0.35 + 0.65 * Math.abs(Math.sin(t * 9 + i * 2.1)))
+                                  , z = 1 + 1.5 * h01(i * 17);
+                                ctx.fillStyle = 'rgba(255,' + (236 + (i & 15)) + ',' + (190 + (i & 63)) + ',' + al * (0.3 + 0.7 * lv) + ')';
+                                ctx.fillRect(X0 + Math.cos(a) * r - z / 2, Y0 + Math.sin(a) * r - z / 2, z, z);
+                            }
+                        } else {
+                            disc(R0 + 0.4, [32, 18, 24], [25, 14, 20]);
+                            const gp = lkGap(t, s)
+                              , a0 = gp[0] + gp[1]
+                              , a1 = gp[0] - gp[1] + TAU
+                              , c = WT([236, 74, 196])
+                              , P = [[13, 0.13], [8, 0.24], [3.6, 1]];
+                            ctx.lineCap = 'butt';
+                            for (const q of P) {
+                                ctx.strokeStyle = css(q[1] === 1 ? mixc(c, [255, 255, 255], 0.25 + 0.3 * bp) : c, q[1] * (q[1] === 1 ? 1 : 0.7 + 0.6 * lv));
+                                ctx.lineWidth = q[0];
+                                ctx.beginPath();
+                                ctx.arc(X0, Y0, R0 + 1, a0, a1);
+                                ctx.stroke();
+                            }
+                            ctx.strokeStyle = css(mixc(c, [255, 255, 255], 0.3));
+                            ctx.lineWidth = 3;
+                            for (const a of [a0, a1]) {
+                                ctx.beginPath();
+                                ctx.moveTo(X0 + Math.cos(a) * R0, Y0 + Math.sin(a) * R0);
+                                ctx.lineTo(X0 + Math.cos(a) * (R0 + 13), Y0 + Math.sin(a) * (R0 + 13));
+                                ctx.stroke();
+                            }
+                            if (lv > 0.05 && t < T) {
+                                ctx.globalCompositeOperation = 'lighter';
+                                ctx.lineCap = 'round';
+                                for (let i = 0; i < 130; i++) {
+                                    const sd = i & 1 ? 1 : -1
+                                      , per = 0.45 + 0.5 * h01(i * 3)
+                                      , ph = t / per + h01(i * 7)
+                                      , cy = Math.floor(ph)
+                                      , u = ph - cy
+                                      , hh = h01(i * 31 + cy * 57)
+                                      , a = gp[0] + sd * (gp[1] + (hh - 0.4) * 0.3 + u * 0.16)
+                                      , r = R0 + 4 + u * (60 + 190 * h01(i * 11 + cy))
+                                      , ln = 3 + 9 * hh
+                                      , q = (1 - u) * lv
+                                      , dx = Math.cos(a)
+                                      , dy = Math.sin(a);
+                                    ctx.strokeStyle = css(WT(hh < 0.45 ? [255, 90, 205] : hh < 0.8 ? [255, 160, 90] : [170, 220, 140]), q * 0.9);
+                                    ctx.lineWidth = 1.6 + 1.2 * hh;
+                                    ctx.beginPath();
+                                    ctx.moveTo(X0 + dx * r, Y0 + dy * r + 60 * u * u);
+                                    ctx.lineTo(X0 + dx * (r + ln), Y0 + dy * (r + ln) + 60 * u * u);
+                                    ctx.stroke();
+                                }
+                            }
+                        }
+                        ctx.restore();
+                    }
+                    ;
+                    // Electric: every bounce cracks the rings. Jagged branches run out from where the ball hit and fade in a third of a second
+                    const lkOver = (ctx, t, s, lv, bp, fade) => {
+                        if (LK === 'electric') {
+                            for (let k = hitAt(t), m = 0; k >= 0 && m < 3; k--,
+                            m++) {
+                                const h = HITS[k]
+                                  , dt = t - h[0];
+                                if (dt > 0.55)
+                                    break;
+                                const q = Math.pow(1 - dt / 0.55, 1.1) * fade
+                                  , x0 = X0 + Math.cos(h[1]) * R0
+                                  , y0 = Y0 + Math.sin(h[1]) * R0
+                                  , grow = clamp(dt / 0.07, 0, 1);
+                                ctx.save();
+                                ctx.lineCap = 'round';
+                                ctx.lineJoin = 'round';
+                                for (let b = 0; b < 4; b++) {
+                                    const H1 = i => h01(k * 97 + b * 41 + i * 13)
+                                      , base = h[1] + (b - 1.5) * 0.62 + (H1(1) - 0.5) * 0.5
+                                      , n = 7 + Math.floor(H1(2) * 5)
+                                      , stp = 17 + 15 * H1(3);
+                                    ctx.beginPath();
+                                    let x = x0
+                                      , y = y0
+                                      , a = base;
+                                    ctx.moveTo(x, y);
+                                    const br = [];
+                                    for (let i = 0; i < n * grow; i++) {
+                                        a = base + (H1(10 + i) - 0.5) * 1.9;
+                                        x += Math.cos(a) * stp;
+                                        y += Math.sin(a) * stp;
+                                        ctx.lineTo(x, y);
+                                        if (H1(30 + i) > 0.72)
+                                            br.push([x, y, a + (H1(50 + i) - 0.5) * 2.4]);
+                                    }
+                                    br.forEach(w => {
+                                        ctx.moveTo(w[0], w[1]);
+                                        ctx.lineTo(w[0] + Math.cos(w[2]) * 34, w[1] + Math.sin(w[2]) * 34);
+                                    }
+                                    );
+                                    ctx.strokeStyle = css(WT([255, 60, 40]), 0.3 * q);
+                                    ctx.lineWidth = 11;
+                                    ctx.stroke();
+                                    ctx.strokeStyle = css(mixc(WT([255, 130, 110]), [255, 255, 255], 0.7), q);
+                                    ctx.lineWidth = 3;
+                                    ctx.stroke();
+                                }
+                                const u = clamp(dt / 0.3, 0, 1);
+                                ctx.strokeStyle = css(WT([255, 60, 80]), 0.8 * (1 - u) * fade);
+                                ctx.lineWidth = 3.5 * (1 - u) + 0.5;
+                                ctx.beginPath();
+                                ctx.arc(x0, y0, 10 + 34 * u, 0, TAU);
+                                ctx.stroke();
+                                for (let i = 0; i < 14; i++) {
+                                    const a = h[1] + Math.PI + (h01(k * 13 + i) - 0.5) * 2.4
+                                      , d = dt * (120 + 260 * h01(k * 7 + i * 3));
+                                    ctx.fillStyle = 'rgba(255,240,225,' + 0.9 * q + ')';
+                                    ctx.fillRect(x0 + Math.cos(a) * d - 1.2, y0 + Math.sin(a) * d - 1.2, 2.4, 2.4);
+                                }
+                                ctx.restore();
+                            }
+                            return;
+                        }
+                        if (LK === 'shatter') {
+                            // every ring that reaches the hole breaks into dust, thrown inwards, then falling
+                            ctx.save();
+                            ctx.globalAlpha = fade;
+                            ctx.fillStyle = '#fff';
+                            ctx.beginPath();
+                            const ST = 0.05
+                              , LF = 1.7
+                              , e1 = Math.floor(Math.min(t, T) / ST)
+                              , e0 = Math.max(0, Math.ceil((t - LF) / ST));
+                            for (let e = e0; e <= e1; e++) {
+                                const te = e * ST;
+                                if (!LOPEN.some(q => te >= q[0] && te < q[1]))
+                                    continue;
+                                const u = t - te
+                                  , n = 150
+                                  , rot = h01(e * 3) * 0.4;
+                                for (let i = 0; i < n; i++) {
+                                    const h1 = h01(e * 131 + i * 7)
+                                      , h2 = h01(e * 17 + i * 29);
+                                    if (u > LF * (0.55 + 0.45 * h2))
+                                        continue;
+                                    const a = rot + (Math.floor(i / 2) + (h1 - 0.5) * 0.45) / (n / 2) * TAU
+                                      , r0 = R0 + 6 * h2
+                                      , v = -(70 + 110 * h1)
+                                      , x = X0 + Math.cos(a) * (r0 + v * u * (i & 1 ? 1 : -0.9)) + (h2 - 0.5) * 150 * u
+                                      , y = Y0 + Math.sin(a) * (r0 + v * u * (i & 1 ? 1 : -0.9)) + 430 * u * u + (h1 - 0.5) * 60 * u
+                                      , z = 2 + 2.4 * h2;
+                                    if (x < -4 || x > W + 4 || y > H + 4)
+                                        continue;
+                                    ctx.rect(x, y, z, z);
+                                }
+                            }
+                            const kb = lkSeg(t);
+                            if (kb >= 0) {
+                                const q = S[kb]
+                                  , u = t - q.a
+                                  , big = q.kind === 'drop' || q.kind === 'last';
+                                if (u < 1.9 && big)
+                                    for (let i = 0; i < 2200; i++) {
+                                        const h1 = h01(i * 7 + kb)
+                                          , h2 = h01(i * 13 + kb * 5);
+                                        if (u > 1 + 0.9 * h2)
+                                            continue;
+                                        const a = Math.round(h1 * 46) / 46 * TAU + (h2 - 0.5) * 0.03
+                                          , sp = 160 + 820 * h01(i * 19 + 3)
+                                          , dr = (1 - Math.exp(-u * 1.7)) / 1.7
+                                          , x = X0 + Math.cos(a) * (R0 + sp * dr)
+                                          , y = Y0 + Math.sin(a) * (R0 + sp * dr) + 420 * u * u
+                                          , z = 2 + 2.4 * h2;
+                                        if (x < -4 || x > W + 4 || y < -4 || y > H + 4)
+                                            continue;
+                                        ctx.rect(x, y, z, z);
+                                    }
+                            }
+                            ctx.fill();
+                            ctx.restore();
+                            return;
+                        }
+                        if (LK === 'backdrop') {
+                            ctx.save();
+                            ctx.lineCap = 'round';
+                            for (let i = 0; i < 46; i++) {
+                                const x = (h01(i * 3) * (W + 80) + t * (18 + 26 * h01(i * 5))) % (W + 80) - 40
+                                  , y = H + 30 - (h01(i * 7) * (H + 60) + t * (34 + 70 * h01(i * 11))) % (H + 60)
+                                  , a = -1.2 + h01(i * 13) * 1.1
+                                  , l = 8 + 24 * h01(i * 17);
+                                if (Math.hypot(x - X0, y - Y0) < R0 + 24)
+                                    continue;
+                                ctx.strokeStyle = css(WT(i & 1 ? [255, 120, 190] : [255, 190, 90]), (0.25 + 0.4 * Math.abs(Math.sin(t * 2 + i))) * fade);
+                                ctx.lineWidth = 1.7;
+                                ctx.beginPath();
+                                ctx.moveTo(x, y);
+                                ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+                                ctx.stroke();
+                            }
+                            ctx.restore();
+                        }
+                    }
+                    ;
+                    const lkCount = (ctx, t, fade) => {
+                        const n = countAt(t);
+                        ctx.save();
+                        ctx.globalAlpha = fade;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        const fit = (str, f, z) => {
+                            ctx.font = f.replace('#', z);
+                            const m = ctx.measureText(str).width;
+                            if (m > 196)
+                                ctx.font = f.replace('#', Math.floor(z * 196 / m));
+                        }
+                        ;
+                        if (LK === 'electric') {
+                            const st = n.toLocaleString('en-US');
+                            fit(st, '800 #px "Montserrat","Arial Black",Arial,sans-serif', 62);
+                            ctx.fillStyle = 'rgba(255,225,225,0.38)';
+                            ctx.fillText(st, X0, Y0);
+                            const k = lkSeg(t);
+                            if (k >= 0 && t < S[k].b + 0.25) {
+                                const m = Math.round(NT * (sOf(Math.min(t, S[k].b, T)) - sOf(S[k].a)) / Math.max(1, NV));
+                                if (m > 1) {
+                                    ctx.font = '800 25px "Montserrat","Arial Black",Arial,sans-serif';
+                                    ctx.fillStyle = css(lkHue(t + 9));
+                                    ctx.fillText('STREAK x' + m, X0, Y0 + 54);
+                                }
+                            }
+                        } else if (LK === 'solar') {
+                            fit(String(n), '800 #px "Montserrat","Arial Black",Arial,sans-serif', 70);
+                            ctx.shadowColor = 'rgba(0,0,0,0.55)';
+                            ctx.shadowBlur = 6;
+                            ctx.shadowOffsetY = 3;
+                            ctx.fillStyle = '#fff';
+                            ctx.fillText(String(n), X0, Y0 + 3);
+                        } else if (LK === 'shatter') {
+                            fit(String(n), '800 #px "Montserrat","Arial Black",Arial,sans-serif', 60);
+                            ctx.lineJoin = 'round';
+                            ctx.lineWidth = 9;
+                            ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+                            ctx.strokeText(String(n), X0, Y0 + 2);
+                            ctx.fillStyle = css(mixc([150, 60, 255], [255, 236, 60], clamp(1 - n / NT, 0, 1)));
+                            ctx.fillText(String(n), X0, Y0 + 2);
+                        } else {
+                            fit(String(n), '800 #px "Montserrat","Arial Black",Arial,sans-serif', 72);
+                            ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                            ctx.shadowBlur = 8;
+                            ctx.fillStyle = '#fff';
+                            ctx.fillText(String(n), X0, Y0 + 3);
+                        }
+                        ctx.restore();
+                    }
+                    ;
+                    const lkBall = (ctx, t, bx, by, fly) => {
+                        const N = 22
+                          , dt2 = fly ? 1 / 160 : 1 / 200
+                          , P = [];
+                        for (let k = 0; k <= N; k++) {
+                            const q = ballAt(t - k * dt2);
+                            P.push([X0 + q[0], Y0 + q[1]]);
+                        }
+                        const own = o.ballColor && o.ballColor !== 'Copper'
+                          , k = hitAt(t)
+                          , c = own ? BT([255, 160, 62]) : LK === 'electric' ? [255, 236, 232] : LK === 'solar' ? [255, 196, 74] : LK === 'shatter' ? [[255, 40, 60], [60, 220, 70], [40, 70, 255], [255, 140, 30], [220, 40, 220], [255, 226, 40]][((k % 6) + 6) % 6] : [255, 96, 214];
+                        ctx.save();
+                        ctx.lineCap = LK === 'shatter' ? 'round' : 'butt';
+                        if (LK === 'shatter') {
+                            const e = P[Math.min(N, 8)];
+                            ctx.strokeStyle = css(c, 0.35);
+                            ctx.lineWidth = 17 * BSZ;
+                            ctx.beginPath();
+                            ctx.moveTo(P[Math.min(N, 12)][0], P[Math.min(N, 12)][1]);
+                            ctx.lineTo(bx, by);
+                            ctx.stroke();
+                            ctx.strokeStyle = css(c);
+                            ctx.lineWidth = 19 * BSZ;
+                            ctx.beginPath();
+                            ctx.moveTo(e[0], e[1]);
+                            ctx.lineTo(bx, by);
+                            ctx.stroke();
+                            ctx.restore();
+                            return;
+                        }
+                        for (let i = N; i >= 1; i--) {
+                            const a = P[i]
+                              , b = P[i - 1]
+                              , d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+                            if (d < 0.05 || d > 60)
+                                continue;
+                            const q = 1 - i / N;
+                            ctx.strokeStyle = css(c, (LK === 'solar' ? 0.34 : 0.52) * q);
+                            ctx.lineWidth = (3 + 12 * q) * BSZ * (LK === 'electric' ? 0.85 : 1);
+                            ctx.beginPath();
+                            ctx.moveTo(a[0], a[1]);
+                            ctx.lineTo(b[0] + (b[0] - a[0]) / d * 0.7, b[1] + (b[1] - a[1]) / d * 0.7);
+                            ctx.stroke();
+                        }
+                        const gl = ctx.createRadialGradient(bx, by, 0, bx, by, 26 * BSZ);
+                        gl.addColorStop(0, css(c, 0.5));
+                        gl.addColorStop(1, css(c, 0));
+                        ctx.globalCompositeOperation = 'lighter';
+                        ctx.fillStyle = gl;
+                        ctx.beginPath();
+                        ctx.arc(bx, by, 26 * BSZ, 0, TAU);
+                        ctx.fill();
+                        ctx.globalCompositeOperation = 'source-over';
+                        if (LK === 'backdrop') {
+                            const z = 17 * BSZ
+                              , a = 0.12 * Math.sin(t * 5);
+                            ctx.translate(bx, by);
+                            ctx.rotate(a);
+                            ctx.fillStyle = css(mixc(c, [60, 0, 50], 0.45));
+                            ctx.fillRect(-z / 2, -z / 2, z, z);
+                            ctx.fillStyle = css(mixc(c, [255, 255, 255], 0.45));
+                            ctx.fillRect(-z / 2 + 3, -z / 2 + 3, z - 8, z - 8);
+                            ctx.strokeStyle = css(mixc(c, [255, 255, 255], 0.3));
+                            ctx.lineWidth = 2.4;
+                            ctx.strokeRect(-z / 2, -z / 2, z, z);
+                        } else {
+                            ctx.fillStyle = css(c);
+                            ctx.beginPath();
+                            ctx.arc(bx, by, 9.6 * BSZ, 0, TAU);
+                            ctx.fill();
+                            ctx.fillStyle = css(mixc(c, [255, 255, 255], 0.75));
+                            ctx.beginPath();
+                            ctx.arc(bx, by, 6.4 * BSZ, 0, TAU);
+                            ctx.fill();
+                        }
+                        ctx.restore();
+                    }
+                    ;
                     // ---------- open/closed state (glow and music), beats
-                    const TOT = ESC ? T + (o.watermark === false ? 2.1 : 3.3) : T
+                    const TOT = ESC ? T + (o.watermark === false && !o.brandTail ? 2.1 : 3.3) : T
                       , NF = Math.ceil((TOT + 0.5) * 60) + 2;
                     const LIT = new Float32Array(NF);
                     {
@@ -15000,11 +15945,47 @@
                         HKG = 'rgba(255,126,182,0.4)';
                         EG1 = '#ffd166';
                         EG2 = '#ff7eb6';
+                    } else if (XM) {
+                        HKS = XP.hk;
+                        HKG = 'rgba(255,206,110,0.35)';
+                        EG1 = '#ffe2a0';
+                        EG2 = XP.eg;
+                    } else if (LK) {
+                        HKS = {
+                            electric: '#3a0508',
+                            solar: '#160f30',
+                            shatter: '#000000',
+                            backdrop: '#2a0a22'
+                        }[LK];
+                        HKG = {
+                            electric: 'rgba(255,70,40,0.35)',
+                            solar: 'rgba(255,206,80,0.35)',
+                            shatter: 'rgba(120,60,255,0.35)',
+                            backdrop: 'rgba(255,90,200,0.35)'
+                        }[LK];
+                        EG1 = {
+                            electric: '#ffe23e',
+                            solar: '#ffe9a0',
+                            shatter: '#ffffff',
+                            backdrop: '#ffb23a'
+                        }[LK];
+                        EG2 = {
+                            electric: '#ff343a',
+                            solar: '#e0a02c',
+                            shatter: '#6a3cff',
+                            backdrop: '#ff4eb0'
+                        }[LK];
                     }
                     const GAPC = WL === 'copper' ? TC([9, 5, 4]) : ({
                         hypnotic: [8, 8, 8],
                         galaxy: [6, 4, 16],
-                        candy: [28, 7, 27]
+                        candy: [28, 7, 27],
+                        xmas: [6, 10, 26],
+                        gold: [6, 5, 4],
+                        electric: [24, 5, 7],
+                        solar: [13, 11, 30],
+                        shatter: [0, 0, 0],
+                        backdrop: [22, 12, 18]
                     })[WL]
                       , RMAX = Math.hypot(X0, Y0) + 30;
                     const STARS = [];
@@ -15058,7 +16039,9 @@
                         }
                         if (fade > 0) {
                             // stars in the dark behind the rings (seen through the gaps)
-                            if (WL !== 'copper')
+                            if (LK)
+                                lkBg(ctx, t, lv, bp, fade);
+                            else if (WL !== 'copper')
                                 wBg(ctx, t, fade);
                             else
                                 for (const st of STARS) {
@@ -15081,7 +16064,9 @@
                             const j0 = Math.max(0, Math.floor(s))
                               , jEnd = ESC ? NV : NR - 1
                               , j1 = Math.min(jEnd - 1, Math.floor(s) + VISN);
-                            if (WL !== 'copper')
+                            if (LK)
+                                lkField(g, t, s, lv, bp, fade, j1, jEnd);
+                            else if (WL !== 'copper')
                                 wField(g, t, s, lv, bp, fade, j1, jEnd);
                             else {
                                 const rg = g.createRadialGradient(X0, Y0, 0, X0, Y0, GR[GR.length - 1]);
@@ -15138,12 +16123,41 @@
                                     g.stroke();
                                 }
                             }
+                            if (RBL)
+                                lkRainbow(g, t, s, lv, fade, j1, jEnd);
                             // the gaps: one per ring, cut right through to the starry dark
                             g.globalCompositeOperation = 'destination-out';
                             g.strokeStyle = '#000';
                             g.lineWidth = RH + 0.75;
                             g.lineCap = 'butt';
-                            if (WL === 'candy') {
+                            if (LK) {
+                                const one = !LWP;
+                                if (one)
+                                    g.beginPath();
+                                for (let j = j0; j <= j1; j++) {
+                                    const d = (j - s + 0.5) * RH
+                                      , rm = lkR(d)
+                                      , lw = lkW(d);
+                                    if (rm + RH < R0)
+                                        continue;
+                                    if (rm > RMAX + 20)
+                                        break;
+                                    const far = sm3((rm - R0 - 20) / 160)
+                                      , c = GA0[j] + OM[j] * (tg - TJ[j])
+                                      , w = hwDraw(j, rm, lv) - (LK === 'shatter' ? JW[j] : 0) + (LK === 'solar' ? h01(j * 5 + 1) * 0.2 * far : LK === 'electric' || LK === 'backdrop' ? h01(j * 5 + 1) * 0.07 * far : 0);
+                                    if (one) {
+                                        g.moveTo(X0 + Math.cos(c - w) * rm, Y0 + Math.sin(c - w) * rm);
+                                        g.arc(X0, Y0, Math.max(1, rm), c - w, c + w);
+                                        continue;
+                                    }
+                                    g.lineWidth = RH * lw + 0.75;
+                                    g.beginPath();
+                                    g.arc(X0, Y0, Math.max(1, rm), c - w, c + w);
+                                    g.stroke();
+                                }
+                                if (one)
+                                    g.stroke();
+                            } else if (WL === 'candy') {
                                 for (let j = j0; j <= j1; j++) {
                                     const rm = R0 + (j - s + 0.5) * RH;
                                     if (rm + RH < R0)
@@ -15155,19 +16169,36 @@
                                     g.ellipse(X0, Y0, Math.max(1, rm * (1 + wv[0])), Math.max(1, rm * (1 - wv[0])), wv[1], c - w - wv[1], c + w - wv[1]);
                                     g.stroke();
                                 }
-                            } else
+                            } else {
+                                g.beginPath();
                                 for (let j = j0; j <= j1; j++) {
                                     const rm = R0 + (j - s + 0.5) * RH;
                                     if (rm + RH < R0)
                                         continue;
+                                    if (rm > RMAX + 6)
+                                        break;
                                     const c = GA0[j] + OM[j] * (tg - TJ[j])
-                                      , w = hwDraw(j, rm, lv);
-                                    g.beginPath();
-                                    g.arc(X0, Y0, Math.max(1, rm), c - w, c + w);
-                                    g.stroke();
+                                      , w = hwDraw(j, rm, lv)
+                                      , r1 = Math.max(1, rm);
+                                    g.moveTo(X0 + Math.cos(c - w) * r1, Y0 + Math.sin(c - w) * r1);
+                                    g.arc(X0, Y0, r1, c - w, c + w);
                                 }
+                                g.stroke();
+                            }
                             g.restore();
-                            ctx.drawImage(L, 0, 0, W, H);
+                            if (LK === 'backdrop' && LKP.length) {
+                                ctx.save();
+                                ctx.globalAlpha = 1 - 0.95 * lv;
+                                ctx.drawImage(L, 0, 0, W, H);
+                                ctx.restore();
+                            } else
+                                ctx.drawImage(L, 0, 0, W, H);
+                            if (LK === 'solar')
+                                lkBloom(ctx, (0.06 + (RBL ? 0.08 : 0.24) * lv + 0.1 * bp) * fade);
+                            else if (LK === 'backdrop' && !LKP.length)
+                                lkBloom(ctx, (0.08 + 0.12 * lv + 0.1 * bp) * fade);
+                            else if (LK === 'electric')
+                                lkBloom(ctx, (0.1 + 0.16 * lv + 0.14 * bp) * fade);
                             if (WL === 'copper') {
                                 ctx.save();
                                 ctx.globalCompositeOperation = 'screen';
@@ -15182,7 +16213,10 @@
                                 ctx.restore();
                             }
                             // the hole: deep brown, lighter while the ball gets through, with a few stars and a bright rim
-                            if (WL !== 'copper')
+                            if (LK) {
+                                lkHole(ctx, t, s, lv, bp, fade);
+                                lkOver(ctx, t, s, lv, bp, fade);
+                            } else if (WL !== 'copper')
                                 wHole(ctx, t, lv, bp, fade);
                             else {
                                 const hg = ctx.createRadialGradient(X0, Y0, 0, X0, Y0, R0);
@@ -15219,13 +16253,17 @@
                                 ctx.stroke();
                                 ctx.restore();
                             }
+                            if (XM)
+                                xSnow(ctx, t, fade);
                             // the count
-                            if (o.counter !== false && CST === 'classic') {
+                            if (LK && o.counter !== false && CST === 'classic')
+                                lkCount(ctx, t, fade);
+                            else if (o.counter !== false && CST === 'classic') {
                                 ctx.save();
                                 ctx.globalAlpha = fade;
                                 ctx.textAlign = 'center';
                                 ctx.textBaseline = 'middle';
-                                ctx.font = '700 73px Georgia,serif';
+                                ctx.font = '800 73px "Montserrat","Arial Black",Arial,sans-serif';
                                 ctx.shadowColor = CSH;
                                 ctx.shadowBlur = 7;
                                 ctx.shadowOffsetY = 2;
@@ -15239,12 +16277,12 @@
                                 ctx.textAlign = 'center';
                                 ctx.textBaseline = 'middle';
                                 let fs = CST === 'big' ? 104 : CST === 'small' ? 48 : 78;
-                                ctx.font = '700 ' + fs + 'px Georgia,serif';
+                                ctx.font = '900 ' + fs + 'px "Montserrat","Arial Black",Arial,sans-serif';
                                 const mw = ctx.measureText(str).width
                                   , lim = CST === 'big' ? 214 : 200;
                                 if (mw > lim) {
                                     fs = Math.floor(fs * lim / mw);
-                                    ctx.font = '700 ' + fs + 'px Georgia,serif';
+                                    ctx.font = '900 ' + fs + 'px "Montserrat","Arial Black",Arial,sans-serif';
                                 }
                                 if (CST === 'neon') {
                                     const ac = css(ACC);
@@ -15348,7 +16386,10 @@
                             const bpos = ballAt(t)
                               , bx = X0 + bpos[0]
                               , by = Y0 + bpos[1];
-                            if (bpos[2] < 2 || ot < 1.2) {
+                            if (LK && !FACE && TRL === 'comet') {
+                                if (bpos[2] < 2 || ot < 1.2)
+                                    lkBall(ctx, t, bx, by, bpos[2] === 2);
+                            } else if (bpos[2] < 2 || ot < 1.2) {
                                 const NS = bpos[2] === 2 ? 40 : 28
                                   , dts = bpos[2] === 2 ? 1 / 160 : 1 / 240
                                   , tr = [];
@@ -15456,7 +16497,7 @@
                             }
                             // confetti ending: one burst from the hole as the ball breaks out, falling away before the end screen
                             if (ENDF === 'confetti' && ESC && ot > 0 && ot < 3.2) {
-                                const cols = WL === 'candy' ? CANDY : WL === 'galaxy' ? [[150, 205, 255], [190, 150, 255], [255, 255, 255], [255, 190, 240]] : WL === 'hypnotic' ? [[255, 255, 255], [255, 42, 61], [20, 20, 20]] : [[255, 59, 107], [255, 210, 63], [53, 230, 255], [77, 255, 158], [178, 123, 255], [255, 154, 46]];
+                                const cols = XM ? XP.lights.concat([[255, 255, 255]]) : WL === 'candy' ? CANDY : WL === 'galaxy' ? [[150, 205, 255], [190, 150, 255], [255, 255, 255], [255, 190, 240]] : WL === 'hypnotic' ? [[255, 255, 255], [255, 42, 61], [20, 20, 20]] : LK ? [ACC, [255, 255, 255], mixc(ACC, [255, 255, 255], 0.5)] : [[255, 59, 107], [255, 210, 63], [53, 230, 255], [77, 255, 158], [178, 123, 255], [255, 154, 46]];
                                 ctx.save();
                                 const fa = clamp((3.2 - ot) / 0.8, 0, 1);
                                 for (let i = 0; i < 240; i++) {
@@ -15490,7 +16531,7 @@
                             const hk = o.textMode === 'custom' && o.customText ? o.customText : (o.hook || "The song only plays when it's free");
                             ctx.save();
                             ctx.globalAlpha = fade;
-                            if (WL === 'hypnotic') {
+                            if (WL === 'hypnotic' || LK === 'shatter') {
                                 const ls2 = wrapLines(ctx, hk, 48, 600);
                                 ctx.font = '800 48px "Montserrat","Arial Black",Arial,sans-serif';
                                 const mw = Math.max(...ls2.map(l => ctx.measureText(l).width))
@@ -15528,9 +16569,8 @@
                             ctx.roundRect ? ctx.roundRect(px, py, pw, ph, 39) : ctx.rect(px, py, pw, ph);
                             ctx.fill();
                             ctx.stroke();
-                            ctx.fillStyle = '#fff';
                             ctx.font = '800 36px "Montserrat","Arial Black",Arial,sans-serif';
-                            drawSite(ctx, o, label, X0, py + ph / 2 + 2, 316);
+                            brandRow(ctx, o, X0, py + ph / 2, pw - 46, 46);
                             ctx.restore();
                         }
                         ctx.restore();
@@ -24244,7 +25284,7 @@
                         drops: 1,
                         tunnel: 3,
                         ending: c.endfx === 'loop' ? 'loop' : 'escape',
-                        world: c.world || 'copper',
+                        world: ['candy','hypnotic'].includes(c.world) ? 'copper' : (c.world || 'copper'),
                         ballSize: c.bsize,
                         trail: c.trail,
                         ballSpeed: c.bspeed,
@@ -26118,7 +27158,7 @@ Mess to perfect`
                 )
             }
             // ---------- 3,000 rings worlds: names, little live previews (painted once per visit), faces for the ball
-            var R3W = [['copper', 'Copper', 'The classic'], ['galaxy', 'Galaxy', 'Star dust round a black hole'], ['candy', 'Candy', 'Glossy rings that wobble'], ['hypnotic', 'Hypnotic', 'Black and white op art']];
+            var R3W = [['copper', 'Copper', 'The classic'], ['galaxy', 'Galaxy', 'Star dust round a black hole'], ['electric', 'Electric', 'Neon lines that crack on every bounce'], ['solar', 'Solar', 'Shimmering gold with glitter']];
             var R3TH = {}
               , R3FACES = ['\u{1F60E}', '\u{1F525}', '\u{1F480}', '\u{1F602}', '\u{1F47D}', '\u{1F911}', '\u{26BD}', '\u{1F369}'];
             function r3Thumbs() {
@@ -28222,8 +29262,8 @@ Mess to perfect`
             window.addEventListener('hashchange', () => closeMenu());
             function tabbar() {
                 const h = location.hash || '#/'
-                  , act = h.startsWith('#/sounds') ? 's' : h.startsWith('#/convert') ? 'k' : h.startsWith('#/videos') ? 'v' : (BETA && h.startsWith('#/pricing')) ? 'a' : (h === '#/' || h.startsWith('#/t/')) ? 'c' : '';
-                return [['c', '#/', 'Create', IC.create], ['k', '#/convert', 'Audio', IC.conv], ['v', '#/videos', 'Videos', IC.vid]].map(x => `<a href="${x[1]}" class="${act === x[0] ? 'on' : ''}">${x[3]}<span>${x[2]}</span></a>`).join('')
+                  , act = h.startsWith('#/sounds') ? 's' : h.startsWith('#/convert') ? 'k' : h.startsWith('#/queue') ? 'q' : h.startsWith('#/videos') ? 'v' : (BETA && h.startsWith('#/pricing')) ? 'a' : (h === '#/' || h.startsWith('#/t/')) ? 'c' : '';
+                return [['c', '#/', 'Create', IC.create], ['k', '#/convert', 'Audio', IC.conv], ['v', '#/videos', 'Videos', IC.vid], ['q', '#/queue', 'Queue', '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h15M3 12h10M3 18h10M17 11l5 4-5 4z"/></svg>']].map(x => `<a href="${x[1]}" class="${act === x[0] ? 'on' : ''}">${x[3]}<span>${x[2]}</span></a>`).join('')
             }
             function footer() { return '' }
 
@@ -28334,7 +29374,7 @@ Mess to perfect`
                   , tr = trendNow()
                   , trt = tr && TPL.find(y => y.slug === tr.slug);
                 return `${bgV('bgrings', 'vb-home')}<section class="wrap hero hero2"><div class="hl"><span class="kick"><i></i>${BETA ? 'Free open beta' : 'Free in beta'}</span><h1>Satisfying videos, made in <span class="hl1">seconds.</span></h1><p class="sub">Pick a game. Add a song. Post.</p></div>
- <div class="hc"><div class="cta"><a class="btn main big" href="#/t/${esc(TPL.some(t => t.slug === ls.get('sl_last_game') && t.kind && !HIDE.includes(t.slug)) ? ls.get('sl_last_game') : 'anneaux3000')}">Continue creating</a></div><p class="mut sm">Unlimited free exports. No account or daily limit.</p></div>
+ <div class="hc"><div class="cta"><a class="btn main big" href="#/t/anneaux3000">Start creating</a></div><p class="mut sm">Unlimited free exports. No account or daily limit.</p></div>
  <div class="hr"><div class="stage" aria-hidden="true"><div class="glow"></div><div class="phone hp" id="demo">${clipV('anneaux3000', 'dvid', true)}<div class="rail"><span><b>&#9829;</b><i id="rl">12.4K</i></span><span><b>&#128172;</b><i id="rc">843</i></span><span><b>&#8599;</b><i id="rs2">2.1K</i></span></div><div class="ntf" id="ntf"></div></div><div class="fl f1"><b class="pk">&#9829;</b><span id="lk">12.4K</span></div><div class="fl f2"><b>&#9654;</b><span id="vw">184K</span>&nbsp;views</div><div class="fl f3"><b>&#8599;</b><span id="sh">2,140</span>&nbsp;shares</div><div class="fl f4">#oddlysatisfying</div><div class="fl f5"><b class="pk">+</b>Follow</div><i class="ht a">&#9829;</i><i class="ht b">&#9829;</i><i class="ht c">&#9829;</i><i class="ht d">&#9829;</i></div><div class="dsw">${feat.map( (t, i) => `<button class="chip ${i === 0 ? 'sel' : ''}" data-demo="${t.slug}">${esc(t.name)}</button>`).join('')}</div></div></section>
  <section class="wrap sq3">
   <label class="sq sqa" id="hdz" for="hcv"><span class="sqfx" aria-hidden="true"><span class="sqflow"><span class="fpill"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>recording.mov</span><span class="farr">&rarr;</span><span class="fpill rb"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>song.m4a</span></span><span class="eq">${Array.from({
@@ -28471,7 +29511,7 @@ Mess to perfect`
                 return `<div class="studio"><aside class="sg"><div class="sgh"><b>Games</b><button class="lnk" id="bSurp" title="Random game, song and colours">Surprise me</button></div><div class="sgl">${visibleGames().map(g => `<a class="sgi ${g.slug === t.slug ? 'on' : ''}" href="#/t/${g.slug}"><span class="sgt" data-th="${g.slug}"></span><span class="sgn"><b>${esc(g.name)}</b>${FEAT.includes(g.slug) ? '<i>TOP</i>' : ''}</span></a>`).join('')}</div></aside>
  <main class="sc"><div class="sch"><h1>${esc(t.name)}</h1><p class="mut">${esc(t.desc)}</p></div><div class="phone" id="ph"></div><div class="bar"><i id="prog"></i></div><div class="pc">${ctrls()}</div></main>
  <aside class="ss"><div class="tabs" id="otabs">${DTABS.map(x => `<button class="tab ${x[0] === c.tab ? 'sel' : ''}" data-tab="${x[0]}">${x[1]}</button>`).join('')}</div><div class="ssb"><div class="pan" id="pan">${sectionFor(t, c, c.tab)}</div></div>
- <div class="ssf"><p class="gerr" id="gerr" hidden></p><button class="btn main big wide" id="bGen" ${t.kind ? '' : 'disabled'}>Make video</button></div></aside></div>`
+ <div class="ssf"><p class="gerr" id="gerr" hidden></p><button class="btn main big wide" id="bGen" ${t.kind ? '' : 'disabled'}>File d'attente</button><button class="btn wide" data-direct-export>Export single video</button></div></aside></div>`
             }
             const ctrls = () => `<button class="ib" id="bPlay">Pause</button><button class="ib" id="bRoll" title="Same settings, new run">New take</button><button class="ib ${soundOn ? 'on' : ''}" id="bSound">${soundOn ? IC2.snd + ' Sound on' : IC2.mute + ' Sound off'}</button>`;
             // phone editor, like a video app: preview fills the screen, a toolbar along the bottom, one small panel at a time
@@ -28563,7 +29603,7 @@ Mess to perfect`
  <nav class="e2p" style="--n:${S.length}">${S.map( ([s2,n], i) => `<button class="e2s ${i === k ? 'on' : ''} ${dn(i) ? 'done' : ''}" data-st="${s2}" ${can(i) ? '' : 'disabled'}><i>${dn(i) ? '&#10003;' : i + 1}</i><span>${n}</span></button>`).join('')}<span class="e2bar" style="width:${(k / (S.length - 1) * 100).toFixed(1)}%"></span></nav>
  <div class="e2v"><div class="phone" id="ph"></div><div class="e2vc"><button class="e2pp" id="bPlay" aria-label="Pause">Pause</button><div class="bar"><i id="prog"></i></div><button class="e2pp" id="bRoll" aria-label="New take" title="New take">&#8635; New take</button></div></div>
  <section class="e2b"><div class="e2bh"><h2>${typeof PST[key][0] === 'function' ? PST[key][0](t) : PST[key][0]}</h2><button class="tipq" id="e2tip" aria-label="What is this?" aria-expanded="false">?</button></div><p class="e2tipb" id="e2tipb" hidden>${PST[key][1](t).trim()}</p><p class="gerr" id="gerr" hidden></p><div id="pan">${sectionFor(t, c, key)}</div></section>
- <div class="e2f"><button class="btn ghost e2prev" id="e2quick" title="Use your current settings">Quick export</button>${k > 0 ? `<button class="btn e2prev" id="e2prev">&larr; Back</button>` : ''}${last ? `<button class="btn main big e2go" id="bGen" ${t.kind ? '' : 'disabled'}>Make my video</button>` : `<button class="btn main big e2go ${ok ? '' : 'wait'}" id="e2next">Next: ${nxt[1]} &rarr;</button>`}</div></div>`
+ <div class="e2f">${k > 0 ? `<button class="btn e2prev" id="e2prev">&larr; Back</button>` : ''}${last ? `<button class="btn main big e2go" id="bGen" ${t.kind ? '' : 'disabled'}>File d'attente</button>` : `<button class="btn main big e2go ${ok ? '' : 'wait'}" id="e2next">Next: ${nxt[1]} &rarr;</button>`}${last ? '<button class="btn" data-direct-export>Export single video</button>' : ''}</div></div>`
             }
             function edGo(t, step) {
                 {
@@ -28644,21 +29684,6 @@ Mess to perfect`
                         edGo(t, b.dataset.st)
                 }
                 );
-                onx('#e2quick', 'onclick', () => {
-                    if (!stepOK(t, c, 'sound')) {
-                        edGo(t, 'sound');
-                        toast(stepWhy(t, c) || 'Choose a sound first.');
-                        return;
-                    }
-                    if (isR3(t) && c.music === 'track' && !r3Ok(c)) {
-                        edGo(t, 'drops');
-                        toast(stepWhy(t, c) || 'Check the audio timing first.');
-                        return;
-                    }
-                    c.seen = [...new Set([...(c.seen || []), 'sound', 'style', 'text', 'video'])];
-                    saveCfgs();
-                    generate(t);
-                });
                 onx('#e2prev', 'onclick', () => {
                     const k = S.findIndex(x => x[0] === c.step);
                     if (k > 0)
@@ -28699,7 +29724,7 @@ Mess to perfect`
                 );
                 const g = $('#bGen');
                 if (g)
-                    g.onclick = () => generate(t);
+                    g.onclick = () => enqueue(t);
                 const pp = $('#bPlay');
                 if (pp)
                     pp.onclick = () => {
@@ -29140,10 +30165,10 @@ Mess to perfect`
                 );
                 const g = $('#bGen');
                 if (g)
-                    g.onclick = () => generate(t);
+                    g.onclick = () => enqueue(t);
                 const mn = $('#mkNow');
                 if (mn)
-                    mn.onclick = () => generate(t);
+                    mn.onclick = () => enqueue(t);
                 wirePanel(t);
                 if (isPhone())
                     wireEd2(t)
@@ -30629,7 +31654,7 @@ Mess to perfect`
                     document.title = T0
             }
             );
-            async function generate(t) {
+            async function generate(t, job = null) {
                 const c = cfg(t);
                 if (busy)
                     return;
@@ -30745,6 +31770,7 @@ Mess to perfect`
                         }
                     }
                     if (!blob) {
+                        if (job) throw new Error('Queue export requires WebCodecs MP4 support in this browser.');
                         const mp4m = typeof MediaRecorder !== 'undefined' && cv.captureStream && ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.640028,opus', 'video/mp4;codecs=avc1,opus', 'video/mp4;codecs=avc1'].find(m => MediaRecorder.isTypeSupported(m));
                         if (!mp4m)
                             throw new Error(NOMP4MSG);
@@ -30840,6 +31866,7 @@ Mess to perfect`
                     await libPut(take);
                     busy = false;
                     mkEnd(true, t.name);
+                    if (job) return take;
                     showResult(t, take, wav)
                 } catch (e) {
                     busy = false;
@@ -32373,7 +33400,7 @@ Mess to perfect`
                 else
                     location.hash = h
             }
-            function route() {
+            function route() { if (typeof queueRunning !== 'undefined' && queueRunning && !location.hash.startsWith('#/queue')) { location.hash='#/queue'; return; }
                 const h = (location.hash || '#/').split('#').slice(0, 2).join('#') || '#/';
                 stopSound();
                 stopPreview();
@@ -32400,7 +33427,8 @@ Mess to perfect`
                 let body = ''
                   , wire = null
                   , sup = false;
-                if (h === '#/terms')
+                if (h === '#/queue') { body = queueView(); wire = wireQueue; }
+                else if (h === '#/terms')
                     body = termsView();
                 else if (h === '#/privacy')
                     body = privacyView();
@@ -32435,7 +33463,6 @@ Mess to perfect`
                             else if (!c0.track && !(c0.seen || []).includes('sound'))
                                 c0.music = 'track'
                         }
-                        ls.set('sl_last_game', t.slug);
                         stepPush = 0;
                         try {
                             const st = history.state;
@@ -32686,6 +33713,14 @@ Mess to perfect`
                     }
                 } catch (e) {}
             }
+            const queueJobs = []; let queueRunning = false;
+            function copyJobValue(v, seen = new WeakMap()) { if (!v || typeof v !== 'object') return v; if (seen.has(v)) return seen.get(v); if (Array.isArray(v)) { const out=[]; seen.set(v,out); v.forEach(x=>out.push(copyJobValue(x,seen))); return out; } if (Object.getPrototypeOf(v)!==Object.prototype) return v; const out={}; seen.set(v,out); for(const k of Object.keys(v)) out[k]=copyJobValue(v[k],seen); return out; }
+            function enqueue(t) { if(busy || queueRunning) return; const c=cfg(t); if(!checks(t,c)) return; queueJobs.push({id:String(Date.now())+'-'+Math.random(),t,config:copyJobValue(c),state:'Waiting',take:null}); location.hash='#/queue'; toast('Added to Queue','ok'); }
+            function queueView() { return '<div class="wrap tp"><h1>Queue</h1><p class="mut">Videos are made one at a time.</p><div class="row"><button class="btn main" id="qStart">Start Queue</button><button class="btn" id="qSave">Save All</button></div><div id="qList"></div></div>'; }
+            function paintQueue() { const list=$('#qList'); if(!list)return; list.innerHTML=queueJobs.length ? queueJobs.map(j=>'<div class="pan"><b>'+esc(j.t.name)+'</b><p class="mut">'+esc(j.state)+'</p>'+(j.error?'<p>'+esc(j.error)+'</p>':'')+(j.take?'<button class="btn" data-qs="'+j.id+'">Save</button>':'')+'</div>').join('') : '<p class="mut">Your queue is empty.</p>'; $('#qStart').disabled=queueRunning || !queueJobs.some(j=>j.state==='Waiting'||j.state==='Error'); $('#qSave').disabled=queueRunning || !queueJobs.some(j=>j.take); }
+            function wireQueue() { paintQueue(); $('#qStart').onclick=runQueue; $('#qSave').onclick=async()=>{ const items=queueJobs.filter(j=>j.take).map(j=>j.take); if(isTouch() && items.length>1){ const files=items.map(v=>new File([v.blob],v.fn||('satislop-'+v.slug+'-'+v.id+'.'+v.ext),{type:v.blob.type||'video/mp4'})); if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,title:'Satislop videos'});}catch(e){if(e.name!=='AbortError')toast('Use the individual Save buttons.');}return;} toast('Use the individual Save buttons on this device.'); return; } for(const v of items)await saveVideo(v); }; $('#qList').onclick=async e=>{const b=e.target.closest('[data-qs]'); if(b){const j=queueJobs.find(x=>x.id===b.dataset.qs);if(j&&j.take)await saveVideo(j.take);}}; }
+            async function runQueue() { if(queueRunning||busy)return; queueRunning=true; paintQueue(); try { for(const j of queueJobs.filter(x=>x.state==='Waiting'||x.state==='Error')) { j.state='Running'; j.error=''; paintQueue(); const old=cfgs[j.t.slug]; cfgs[j.t.slug]=copyJobValue(j.config); try { const take=await generate(j.t,j); if(!take)throw Error('Export did not complete'); j.take=take; j.state='Done'; } catch(e){j.state='Error'; j.error=String(e.message||e);} finally {cfgs[j.t.slug]=old; const ov=$('#ov'); if(ov&&!ov.hidden)closeModal(true); paintQueue();} } } finally {queueRunning=false;paintQueue();} }
+            document.addEventListener('click',e=>{if(e.target.closest('[data-direct-export]')&&cur)generate(cur);});
             route();
             libLoad();
             SBREADY.then(s => {
@@ -32810,7 +33845,7 @@ Mess to perfect`
                 );
                 const g = $('#bGen');
                 if (g)
-                    g.onclick = () => generate(t);
+                    g.onclick = () => enqueue(t);
                 const bk = $('#mkBack');
                 if (bk)
                     bk.onclick = () => {
