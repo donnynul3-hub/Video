@@ -10831,6 +10831,10 @@
                 flex: 1
             }
         .tbar a{min-width:0;flex:1}.tbar{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:400px){.tbar a span{font-size:11px}}
+.e2f{gap:6px;min-width:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));margin:0 4px;flex-wrap:nowrap}
+.e2f .btn{min-width:0;min-height:44px;padding:8px 7px;font-size:12px;line-height:1.15;white-space:normal;text-align:center;flex:1}
+.e2f .e2prev{flex:0 0 auto}.world-palette summary{cursor:pointer;min-height:44px;display:list-item;padding:12px 0;color:var(--ink)}
+.world-palette .rcols{max-height:260px;overflow:auto;overscroll-behavior:contain}
 </style>
     </head>
     <body>
@@ -13727,6 +13731,88 @@
                 // at the very moment that ring reaches the hole. While the next ring's gap is somewhere else the ball bounces around
                 // inside (the song is muffled); when the gaps line up it sits in the opening and the rings pour in (the song opens).
                 // The twisting gaps of the rings further out are what draw the zig-zag spirals.
+                function paintSignature(ctx, p) {
+    const {world,t,level,x,y,offset,base,spacing,width,height,cx,cy,colour,ramp,remaining}=p;
+    const electric=world==='electric', solar=world==='solar', custom=electric||solar;
+    if(!custom && !ramp)return;
+    const tau=Math.PI*2;
+    const noise=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+    ctx.save();
+    if(custom){
+        ctx.fillStyle=electric?'rgba(5,13,35,.76)':'rgba(36,12,10,.76)';
+        ctx.fillRect(0,0,width,height);
+        const halo=ctx.createRadialGradient(cx,cy,12,cx,cy,Math.max(width,height)*.72);
+        halo.addColorStop(0,electric?'rgba(20,224,202,.34)':'rgba(255,157,48,.42)');
+        halo.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle=halo;ctx.fillRect(0,0,width,height);
+        if(solar){
+            const star=ctx.createRadialGradient(cx,cy,1,cx,cy,base*.94);
+            star.addColorStop(0,'#fff2a1');star.addColorStop(.42,'#ffb438');
+            star.addColorStop(.82,'#e35e19');star.addColorStop(1,'#792c17');
+            ctx.fillStyle=star;ctx.beginPath();ctx.arc(cx,cy,base*.94,0,tau);ctx.fill();
+            for(let i=0;i<220;i++){
+                const a=noise(i+200)*tau,r=Math.sqrt(noise(i+800))*base*.9;
+                ctx.fillStyle=i%2?'rgba(255,235,135,.45)':'rgba(148,50,12,.35)';
+                ctx.fillRect(cx+Math.cos(a)*r,cy+Math.sin(a)*r,2,2);
+            }
+            for(let i=0;i<18;i++){
+                const a=i*tau/18+t*.12, r=base*.93;
+                ctx.strokeStyle='rgba(255,173,54,.65)';ctx.lineWidth=2+level*3;
+                ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);
+                ctx.quadraticCurveTo(cx+Math.cos(a+.18)*r*1.35,cy+Math.sin(a+.18)*r*1.35,cx+Math.cos(a+.3)*r,cy+Math.sin(a+.3)*r);ctx.stroke();
+            }
+        }
+    }
+    const first=Math.max(0,Math.floor(offset));
+    for(let k=first;k<Math.min(remaining,first+180);k++){
+        const r=base+(k-offset)*spacing;
+        if(r<base || r>Math.hypot(width,height))continue;
+        const hue=ramp==='prism'?(k*2+t*55)%360: ramp==='aurora'?145+65*Math.sin(k*.04+t):0;
+        ctx.strokeStyle=ramp?'hsl('+hue+',90%,65%)':electric?'hsl('+(172+78*noise(k))+',94%,64%)':solar?'hsl('+(23+24*noise(k))+',95%,60%)':colour;
+        ctx.globalAlpha=Math.min(.92,.44+level*.24);
+        ctx.lineWidth=custom?2.3:2;
+        ctx.beginPath();
+        if(electric){
+            for(let j=0;j<=96;j++){
+                const a=j*tau/96;
+                const d=r+(noise(k*97+j+Math.floor(t*12))-.5)*Math.min(7,r*.03);
+                const xx=cx+Math.cos(a)*d, yy=cy+Math.sin(a)*d;
+                if(!j)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy);
+            }
+        }else ctx.arc(cx,cy,r,0,tau);
+        ctx.stroke();
+        if(custom && k%7===0){
+            const a=noise(k)*tau+t*(electric?1.3:.4);
+            const xx=cx+Math.cos(a)*r, yy=cy+Math.sin(a)*r;
+            ctx.fillStyle=electric?'#8fffea':'#ffd382';
+            ctx.fillRect(xx,yy,2+level*3,2+level*3);
+            if(electric){
+                ctx.beginPath();ctx.moveTo(xx,yy);
+                ctx.lineTo(xx+Math.cos(a+.6)*12,yy+Math.sin(a+.6)*12);
+                ctx.lineTo(xx+Math.cos(a)*24,yy+Math.sin(a)*24);ctx.stroke();
+            }else{
+                ctx.beginPath();ctx.moveTo(xx,yy);
+                ctx.quadraticCurveTo(xx+18*Math.cos(a+.8),yy+18*Math.sin(a+.8),xx+24*Math.cos(a+.2),yy+24*Math.sin(a+.2));ctx.stroke();
+            }
+        }
+    }
+    if(custom && x>=0 && y>=0 && x<width && y<height){
+        ctx.globalAlpha=1;
+        const glow=ctx.createRadialGradient(x,y,2,x,y,35+level*8);
+        glow.addColorStop(0,electric?'#bcfff5':'#fff2bb');
+        glow.addColorStop(.28,electric?'#42d9da':'#ffb341');
+        glow.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,43,0,tau);ctx.fill();
+        ctx.fillStyle=electric?'#92ffec':'#ffd273';
+        ctx.beginPath();ctx.arc(x,y,10,0,tau);ctx.fill();
+        if(solar)for(let i=0;i<36;i++){
+            const a=noise(i)*tau,r=noise(i+80)*9;
+            ctx.fillStyle=i%2?'#ff8b28':'#fff0a0';
+            ctx.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r,1.5,1.5);
+        }
+    }
+    ctx.restore();
+}
                 function EscapeScene(o) {
                     const seed = (o.seed | 0) >>> 0
                       , T = Math.max(5, +o.duration || 20)
@@ -13815,7 +13901,7 @@
                         Silver: [0, 0.06, 1.05]
                     });
                     const TC = tintOf(RCT);
-                    const WL = ['hypnotic', 'galaxy', 'candy', 'xmas', 'gold', 'electric', 'solar', 'shatter', 'backdrop'].includes(o.world) ? o.world : 'copper'
+                    const WL = ['hypnotic', 'galaxy', 'candy', 'xmas', 'gold', 'shatter', 'backdrop'].includes(o.world) ? o.world : 'copper'
                       , BCOL = WL !== 'copper' && (!o.ballColor || o.ballColor === 'Copper') ? ({
                         hypnotic: 'Red',
                         galaxy: 'Gold',
@@ -16021,7 +16107,7 @@
                         tt += dt;
                         frame = Math.min(NF - 1, Math.floor(tt * 60 + 1e-6));
                     }
-                    function render(ctx) {
+                    function baseRender(ctx) {
                         const t = tt
                           , ot = t - T
                           , tg = ESC ? Math.min(t, T) : t
@@ -16576,6 +16662,14 @@
                         ctx.restore();
                         if (o.watermark !== false && (!ESC || ot < 0))
                             drawWatermark(ctx, t, o.brand || 'Satislop');
+                    }
+                    function render(ctx) {
+                        baseRender(ctx);
+                        const pos=ballAt(Math.min(tt,T));
+                        paintSignature(ctx,{world:o.world,t:tt,level:LIT[frame]||0,
+                            x:X0+pos[0],y:Y0+pos[1],offset:sOf(Math.min(tt,T)),
+                            base:R0,spacing:RH,width:W,height:H,cx:X0,cy:Y0,
+                            colour:o.ringColor||'#50dfff',ramp:o.worldRamp,remaining:NV});
                     }
                     const dbg = {
                         FB,
@@ -25093,6 +25187,7 @@
             const BCOLS = [['Copper', '#ffa04a'], ['White', '#f4f4f4'], ['Gold', '#ffd23f'], ['Pink', '#ff5fa8'], ['Blue', '#4cb8ff'], ['Green', '#4dff9e'], ['Purple', '#b27bff'], ['Red', '#ff4848']];
             const R3DES = [['Classic', 'Copper', 'Copper'], ['Neon Night', 'Indigo', 'Pink'], ['Ice Cave', 'Ice', 'White'], ['Gold Rush', 'Gold', 'White'], ['Toxic', 'Lime', 'Green'], ['Candy', 'Rose', 'Blue'], ['Deep Sea', 'Ocean', 'Gold'], ['Blood Moon', 'Ruby', 'White'], ['Ghost', 'Silver', 'Purple'], ['Aurora', 'Emerald', 'Violet'], ['Polar Glow', 'Ice', 'Blue'], ['Midnight Bloom', 'Violet', 'Pink']];
             const okHex = v => /^#[0-9a-f]{6}$/i.test(String(v || ''));
+            const EXTRA_WORLD_COLOURS = [["Ion teal","#20eacb"],["Ultraviolet","#a76aff"],["Arctic blue","#64caff"],["Peach mist","#ffb79b"],["Lilac haze","#d2afff"],["Mint milk","#a1f5d2"],["Aurora green","#36ffa4"],["Aurora rose","#ff70c8"],["Sunset coral","#ff7055"],["Amber dusk","#ffb640"],["Ocean deep","#1678da"],["Lagoon","#18c9bd"],["Lava","#ff4929"],["Magma","#d92b63"],["Glacier","#adf0ff"],["Frost","#e0f6ff"],["Nebula","#8754f5"],["Starlight","#e9caff"],["Solar amber","#ffcb50"],["Champagne","#f2d394"],["Laser pink","#ff39a7"],["Electric blue","#357bff"],["Prism","#66f5ef"],["Aurora flow","#45ffc0"]];
             const RCOLS = [['Copper', '#c8733c'], ['Gold', '#d9a63a'], ['Rose', '#d65a8e'], ['Ruby', '#d23c46'], ['Violet', '#a455d6'], ['Indigo', '#6a5ae0'], ['Ocean', '#2f9fd0'], ['Ice', '#9cc7dc'], ['Emerald', '#2fb36a'], ['Lime', '#9cc53a'], ['Silver', '#b9b9b9']];
             const isR3 = t => !!t && t.slug === 'anneaux3000';
             function modeOfDur(d) {
@@ -25253,6 +25348,7 @@
                     } catch (e) {
                         o.songSeed = 4242
                     }
+                    o.worldRamp = c.ramp || "";
                     o.look = t.slug === 'anneaux3000' ? (c.look || 'escape') : 'spiral';
                     o.hook = t.hook;
                     if (c.brk && c.brk !== 'auto') {
@@ -28313,7 +28409,7 @@ Mess to perfect`
                 go: (t, c) => {
                     const d = R3DES.find(x => x[0] === 'Neon Night');
                     if (d) {
-                        c.rcol = d[1];
+                        c.rcol = d[1]; c.ramp = "";
                         c.bcol = d[2]
                     }
                 }
@@ -28689,7 +28785,7 @@ Mess to perfect`
                 try {
                     if (isR3(t)) {
                         const d = R3DES[(k + s.id) % R3DES.length];
-                        c.rcol = d[1];
+                        c.rcol = d[1]; c.ramp = "";
                         c.bcol = d[2];
                         c.world = R3W[bRand(R3W.length)][0];
                         c.endfx = 'flash';
@@ -30024,6 +30120,7 @@ Mess to perfect`
 ` : ''}
   <div class="lab">Rings</div>${seg('rings', RMODES.map(m => [m.n, `${fmtN(m.n)}${m.n > 3000 && !BETA ? ' &#9733;' : ''}<small>${m.a} to ${m.b} s</small>`, tk ? (ok && m.n === cur ? 0 : 1) : (m.n > 3000 && !PERKS ? 1 : 0)]), cur || '')}<p class="mut xs">${tk ? 'Set by the length of your recording.' : 'Each ring count comes with its own length.'}${PERKS ? '' : ' 5,000 and 10,000 rings are Premium.'}</p>
   ${true ? `<div class="lab">${cop ? 'Ring colour' : 'World colour'}</div><div class="rcols">${RCOLS.map( ([n,h]) => `<button class="rcol ${n === rc ? 'sel' : ''}" data-rcol="${n}" aria-label="${n} rings"><i style="background:${n === 'Copper' && !cop ? 'linear-gradient(135deg,#888,#333)' : h}"></i><span>${n === 'Copper' && !cop ? 'Original' : n}</span></button>`).join('')}<label class="rcol cust ${cust ? 'sel' : ''}" title="Pick any colour"><i style="background:${cust ? rc : 'conic-gradient(#f44,#fd4,#4f6,#4cf,#86f,#f4c,#f44)'}"></i><span>Custom</span><input type="color" id="rcust" value="${cust ? rc : '#36c9ff'}" aria-label="Custom ring colour"></label>${cop ? `<button class="rcol rbw ${c.rainbow ? 'sel' : ''}" id="rbw" aria-pressed="${c.rainbow ? 'true' : 'false'}"><i style="background:conic-gradient(#ff4d6d,#ffb84d,#f6ff4d,#4dff88,#4dd2ff,#8a4dff,#ff4dd8,#ff4d6d)"></i><span>Rainbow</span></button>` : ''}</div>` : ''}
+  ${!cop ? `<details class="world-palette"><summary>More world colours</summary><div class="rcols">${EXTRA_WORLD_COLOURS.map(([n,h])=>`<button class="rcol ${rc===h?'sel':''}" data-extra-col="${h}" data-ramp="${n==='Prism'?'prism':n==='Aurora flow'?'aurora':''}"><i style="background:${h}"></i><span>${n}</span></button>`).join('')}</div></details>` : ""}
   <div class="lab">Ball colour</div><div class="rcols">${BCOLS.map( ([n,h]) => `<button class="rcol ${n === bc ? 'sel' : ''}" data-bcol="${n}" aria-label="${n} ball"><i class="bl" style="background:${n === 'Copper' && !cop ? 'radial-gradient(circle at 40% 38%,#fff 0 30%,#888 55%)' : `radial-gradient(circle at 40% 38%,#fff 0 30%,${h} 55%)`}"></i><span>${n === 'Copper' && !cop ? 'Auto' : n}</span></button>`).join('')}</div>
   <details class="more" id="r3more" ${c.more ? 'open' : ''}><summary><span>More options</span><small>Ball size, trail, speed, face, gaps, counter, ending</small></summary>
    <div class="lab">Ball size</div>${seg('bsize', [['small', 'Small'], ['normal', 'Normal'], ['big', 'Big']], c.bsize || 'normal')}
@@ -30510,6 +30607,11 @@ Mess to perfect`
                 )
             }
             function wirePanel(t) {
+                document.querySelectorAll('[data-extra-col]').forEach(b=>b.onclick=()=>{
+                    const c=cfg(t); c.rcol=b.dataset.extraCol; c.ramp=b.dataset.ramp;
+                    restart(); saveSoon();
+                    const p=$('#pan'); if(p){p.innerHTML=sectionFor(t,c,isPhone()?c.step:c.tab);wirePanel(t);const d=p.querySelector('.world-palette');if(d)d.open=true}
+                });
                 const c = cfg(t);
                 {
                     const k = isPhone() ? c.step : c.tab;
@@ -30785,7 +30887,7 @@ Mess to perfect`
                 );
                 // 3,000 rings: designs, ring and ball colours, and the escape timeline on the Sound page
                 $$('[data-rcol]').forEach(b => b.onclick = () => {
-                    c.rcol = b.dataset.rcol;
+                    c.rcol = b.dataset.rcol; c.ramp = "";
                     c.rainbow = false;
                     repan();
                     rr();
@@ -30843,7 +30945,7 @@ Mess to perfect`
                 wireMyStyles(t, c, repan, rr);
                 styThumbs(t);
                 $$('[data-world]').forEach(b => b.onclick = () => {
-                    c.world = b.dataset.world;
+                    c.world = b.dataset.world; c.ramp = "";
                     repan();
                     rr();
                     buzz()
@@ -30918,7 +31020,7 @@ Mess to perfect`
                     const d = R3DES.find(x => x[0] === b.dataset.des);
                     if (!d)
                         return;
-                    c.rcol = d[1];
+                    c.rcol = d[1]; c.ramp = "";
                     c.bcol = d[2];
                     repan();
                     rr();
@@ -30928,7 +31030,7 @@ Mess to perfect`
                 on('#rcust', 'oninput', e => {
                     if (!okHex(e.target.value))
                         return;
-                    c.rcol = e.target.value.toLowerCase();
+                    c.rcol = e.target.value.toLowerCase(); c.ramp = "";
                     const i = e.target.parentNode.querySelector('i');
                     if (i)
                         i.style.background = c.rcol
@@ -30936,7 +31038,7 @@ Mess to perfect`
                 );
                 on('#rcust', 'onchange', e => {
                     if (okHex(e.target.value)) {
-                        c.rcol = e.target.value.toLowerCase();
+                        c.rcol = e.target.value.toLowerCase(); c.ramp = "";
                         repan();
                         rr()
                     }
